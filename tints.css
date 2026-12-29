@@ -1,0 +1,75 @@
+:root{--year:linear-gradient(90deg,#408963,#55868b,#8163a6,#656bb5,#357cbe,#5495ad,#b3864c,#a38f46,#558e72,#478a80,#bc7062,#b32c46)}
+body main nav{position:sticky;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;align-items:stretch;isolation:isolate;background:#fcf6ee;border:none;min-height:58px;padding:6px 0;box-shadow:0 1px #ddcbbf}
+body main nav::before{content:'';position:absolute;inset:6px auto 6px 0;width:20%;border-radius:13px;background:#922a41;transform:translateX(calc(var(--step,0)*100%));transition:transform .3s cubic-bezier(.2,.75,.22,1);z-index:-1}
+body main nav button,body main nav button.on,body main nav button:not(.on){position:relative;display:flex;align-items:center;justify-content:center;gap:7px;border:0;padding:8px 2px;min-height:44px;font-weight:580;font-size:1rem;border-radius:13px;background:transparent;color:#6a4545;transition:color .22s,transform .15s}
+body main nav button.on{color:#fff9f2}
+body main nav button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body main nav button[data-page="4"]{font-weight:700}
+body main nav button.on svg{animation:arrive .34s ease-out}
+@keyframes arrive{0%{transform:scale(.84) translateY(1px)}60%{transform:scale(1.06) translateY(-1px)}}
+header .line #saved{letter-spacing:0;font-weight:500;font-size:.78rem;color:#745052;margin-left:12px;white-space:nowrap}
+#bulk{top:57px}
+#list details[data-month]{border-color:#e2d6cb;background:#fffefa}
+#list details[data-month] summary,#list details[data-month][open] summary{background:linear-gradient(106deg,var(--wash),var(--veil));position:relative;padding-left:19px;color:#392735;display:flex;align-items:center}
+#list details[data-month] summary:before{position:absolute;content:'';inset:0 auto 0 0;width:5px;background:linear-gradient(var(--last),var(--month))}
+#list details[data-month] summary span{font:680 1.08rem var(--num)}
+#list details[data-month] summary:after{color:var(--month)}
+#list details[data-month] summary small{margin-left:auto;color:#685559}
+#list details[data-month] .wall{background:var(--veil)}
+#list details[data-month] .quickRow.chosen{box-shadow:inset 0 3px var(--month);border-color:var(--month);background:#fffdfa}
+#list details[data-month] .quickRow:has(input:checked){border-color:var(--month);background:var(--wash)}
+#list details[data-month] input:checked{accent-color:var(--month)}
+#series.selectedMonth,#edit.hasMonth #fields select{border-left:5px solid var(--month);background-color:var(--veil)}
+#list .market[data-month]{border-left-color:var(--month);background:linear-gradient(110deg,#fffdf8,var(--wash))}
+#edit.hasMonth>.flex{background:#fffaf5;box-shadow:inset 0 4px var(--month)}
+#edit.hasMonth #done{margin-top:3px}
+#charts .spectrum{height:6px;background:var(--year);border-radius:10px;margin:10px 0 18px}
+#charts .monthsG{gap:4px;scroll-padding-inline:8px;scroll-snap-type:x proximity}
+#charts .monthsG button,#charts .monthsG button.primary{position:relative;isolation:isolate;overflow:hidden;color:#352930;background:#fffcf7;border:1px solid #e4d8cc;min-width:58px;padding:6px;scroll-snap-align:center;flex:1 0 auto}
+#charts .monthsG button.primary{border-color:var(--month);box-shadow:inset 0 0 0 1px var(--month)}
+#charts .monthsG button:before{position:absolute;inset:auto 0 0;content:'';height:4px;background:var(--month)}
+#charts .monthsG button.primary:after{position:absolute;inset:0;content:'';background:var(--wash);z-index:-1}
+#charts .monthsG button i,#charts .monthsG button:not(.primary) i{background:linear-gradient(180deg,var(--month),var(--last));width:15px}
+#charts .monthsG button small,#charts .monthsG button.primary small{font:600 .8rem var(--num);color:#43333c}
+#charts .monthDetail h3{border-left:4px solid var(--month);padding-left:10px}
+#charts .monthDetail button{background:var(--veil)}
+#charts .legend i{height:12px;width:12px;border-radius:4px;border:1px solid #0000000d}
+#charts .legend[aria-expanded=true]{background:#f6f1ec;box-shadow:inset 3px 0 var(--slice);color:#352738}
+#charts .legend{grid-template-columns:14px 1fr auto 60px}
+#charts .ring{width:210px;height:210px}
+#charts .ring div{width:145px;height:145px}
+#boards [data-board="2"]{background:#effaff;border-color:#abe1f5;box-shadow:inset 0 4px #7cdafa}
+#boards [data-board="2"] button{background:#dbf5ff;color:#075979;border-color:#94d3eb}
+#boards [data-board="2"] .entry{border-color:#c6eaf7}
+#boards [data-board="2"] .entry.held{background:white}
+#stage .steps .lit{background:linear-gradient(transparent 43%,#963044 43% 57%,transparent 57%)}
+#stage .steps button[aria-current=true]{background:linear-gradient(transparent 39%,#ba8336 39% 61%,transparent 61%)}
+#stage .film:has(img[alt="偏好雷达"]){background:#fff9ef;outline:1px solid #e6d5c5}
+@media(max-width:620px){
+body main nav{min-height:60px;padding:5px 0}
+body main nav::before{inset-block:5px}
+body main nav button,body main nav button.on,body main nav button:not(.on){flex-direction:column;gap:3px;font-size:.82rem;line-height:1.12;padding:6px 0}
+body main nav button svg{width:19px;height:19px}
+#bulk{top:60px}
+header .line strong{display:none}
+header .line #saved{margin-left:2px;font-size:.73rem}
+#motionPref{right:11px;top:6px}
+header svg{margin-top:12px;max-width:64px;height:52px}
+}
+@media(max-width:355px){header .line{letter-spacing:0;font-size:.68rem}header .line #saved{font-size:.68rem}#quiet{font-size:.7rem}#motionPref{right:8px}}
+@media(prefers-reduced-motion:reduce){body main nav::before{transition:none!important}}
+
+#fields button.toned{box-shadow:inset 0 -4px var(--tone);color:#261a24;background:color-mix(in srgb,var(--tone) 12%,white)}
+#fields button.toned.filled:not(.on){background:color-mix(in srgb,var(--tone) 35%,white);color:#201828}
+#fields button.toned.on{background:var(--tone);color:var(--type);border-color:#241927;outline:2px solid #241927;outline-offset:1px}
+#boards [data-board="1"]{box-shadow:inset 0 4px #19191e;background:#f2f1ef}
+#boards [data-board="1"] button,#list button.blackPick.primary{background:#19191e;color:white;border-color:black}
+#list button.blackPick{color:#16161c;border-color:#16161c;background:white}
+#stage .exchange{padding:10px 15px;background:#fff5de;color:#552034;border-radius:14px;text-align:center;line-height:1.55}
+#stage .exchange details{background:transparent;border:0;font-size:14px;padding:0;color:#532a36}
+#stage .exchange summary{cursor:pointer;padding:5px;color:#723047}
+#stage .exchange a{color:#71314b;margin:0 6px;text-decoration:underline}
+#list [data-month] .chipsQ button:nth-child(-n+3){background:color-mix(in srgb,var(--month) 13%,white);color:#241c25;border-color:color-mix(in srgb,var(--month) 50%,white)}
+#list [data-month] .chipsQ button.primary:nth-child(-n+3){background:color-mix(in srgb,var(--month) 62%,#171225);color:white;border-color:#211927}
+#list [data-month] .chipsQ button.primary:nth-child(-n+3):before{content:'✓ '}
+#charts .monthDetail button{border-left:4px solid var(--month);background:var(--wash)}
