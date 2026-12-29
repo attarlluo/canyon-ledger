@@ -20,16 +20,55 @@ function forecast(){
  root.append(btn('2027 前瞻 ↗',()=>{sessionStorage.removeItem(KEY+'2027place');sessionStorage.setItem('openNews','yes');goYear('2027')}))
  }
  if(year!=='2027')return
- let d=el('details'),future=chinaDay()<'2027-01-01'
- d.open=sessionStorage.getItem('openNews')==='yes';sessionStorage.removeItem('openNews');d.append(el('summary','',future?'已官宣 · 即将上线':'已官宣 · 元旦档期'))
- d.append(el('p','','仅供回顾和预览，未填不计入统计。价格与结束日待核实。'))
- for(let e of announcements){
- let a=el('a','','公告 ↗');a.href=e.url;a.target='_blank';a.rel='noopener noreferrer'
- let row=el('article'),continuing=e.start<'2027'
- row.append(el('small','',continuing?'跨年延续 · 2026.12.29 起':'01.01 起 · '+e.status+' · '+e.kind),el('b','',e.event))
- if(e.skins.length>1)row.append(el('p','',e.skins.map(id=>dictionary.find(s=>s.id===id).name).join('、')))
- row.append(el('small','',e.announced+' · '),a)
- d.append(row)
+ const css=el('style','',`
+#forecast details.agenda{background:#fffdf8;border:0;padding:0;overflow:hidden;border-radius:22px 22px 12px 12px;box-shadow:0 5px 22px #54223f0d,inset 0 0 0 1px #eadfd7}
+#forecast .agenda summary{position:relative;isolation:isolate;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:18px 20px;list-style:none;background:linear-gradient(118deg,#77273f,#873c59 52%,#59537c);color:#fff8eb;border:0}
+#forecast .agenda summary::-webkit-details-marker{display:none}
+#forecast .agenda summary:before{content:'';position:absolute;right:-30px;top:-40px;width:210px;height:190px;z-index:-1;transform:rotate(-28deg);background:repeating-radial-gradient(ellipse 52% 28% at center,transparent 0 7px,#ffe8ce40 8px,transparent 9px)}
+#forecast .agenda summary:after{content:'＋';color:#fff9e4;font:22px system-ui;border:1px solid #fff5;border-radius:50%;width:34px;line-height:34px;text-align:center;flex:none;transform:none}
+#forecast .agenda[open] summary:after{content:'−'}
+#forecast .agenda summary b{font:700 1.45rem/1.5 var(--serif);color:inherit;letter-spacing:.05em}
+#forecast .agenda summary small{color:#ffdfb6;letter-spacing:.12em;font-weight:500}
+#forecast .agenda .dates{padding:14px 18px 0}
+#forecast .agenda h3{display:flex;align-items:center;gap:10px;font:700 1.1rem var(--num);color:#873548;margin:0}
+#forecast .agenda h3:before{content:'';width:10px;height:10px;transform:rotate(45deg);background:linear-gradient(120deg,#c36e5a,#edb967);border-radius:2px}
+#forecast .agenda h3 small{color:#795e5c;font-weight:500}
+#forecast .agenda article{border:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px;padding:10px 0 10px 15px;margin-left:4px;border-left:2px solid #ebdad0}
+#forecast .agenda article+article{background:linear-gradient(#ede5df,#ede5df) 16px 0/calc(100% - 16px) 1px no-repeat}
+#forecast .agenda article b{color:#3e2736;font:700 1.04rem/1.45 system-ui,sans-serif}
+#forecast .agenda article small{display:block;font-weight:600;color:#166753;margin-bottom:3px}
+#forecast .agenda article.preview small{color:#854429}
+#forecast .agenda article.carry small{color:#65528c}
+#forecast .agenda article a{font-size:.79rem;margin:0;display:flex;align-items:center;min-height:44px;color:#814257;text-decoration:none}
+#forecast .agenda article p{grid-column:1/-1;color:#655465;margin:0;line-height:1.7;text-wrap:pretty}
+#forecast .agenda footer{margin-top:6px;padding:13px 18px;background:linear-gradient(105deg,#fbeadf,#f4ebf7,#e6f3ef);font-size:.82rem;line-height:1.65;color:#5d4051}
+#forecast .agenda :focus-visible{outline:3px solid #dfaf53;outline-offset:-4px}
+@media(min-width:760px){#forecast .agenda .dates{display:grid;grid-template-columns:170px 1fr;align-items:start}#forecast .agenda article{grid-column:2}#forecast .agenda h3{margin-top:12px}}
+@media(prefers-reduced-motion:no-preference){html:not(.quiet) #forecast .agenda[open] .dates{animation:arriveAgenda .5s ease-out}}
+@keyframes arriveAgenda{from{opacity:.35;transform:translateY(-5px)}}
+`)
+ const d=el('details','agenda'),head=el('summary'),title=el('div')
+ d.open=true;sessionStorage.removeItem('openNews')
+ title.append(el('small','','2027   /   S46'),el('b','','元旦活动前瞻'))
+ head.append(title);d.append(head)
+ for(const start of [...new Set(announcements.map(e=>e.start))].sort().reverse()){
+   const group=el('div','dates'),items=announcements.filter(e=>e.start===start)
+   const carry=start<'2027',h=el('h3','',start.slice(5).replace('-','.'))
+   h.append(el('small','',carry?'2026 年起':start<=chinaDay()?'元旦档期':'元旦档期'))
+   group.append(h)
+   for(const e of items){
+     const row=el('article',carry?'carry':e.status==='预告'?'preview':'confirmed'),body=el('div')
+     const tag=carry?'跨年延续':e.status==='预告'?'预告':'官宣定档'
+     body.append(el('small','',tag+'  ·  '+e.kind.replace('预告','')),el('b','',e.event))
+     const link=el('a','',e.announced.slice(5).replace('-','.')+' 公告 ↗')
+     link.href=e.url;link.target='_blank';link.rel='noopener noreferrer'
+     link.setAttribute('aria-label',e.event+' '+e.announced+' 官方公告')
+     row.append(body,link)
+     if(e.skins.length>1)row.append(el('p','',e.skins.map(id=>dictionary.find(s=>s.id===id).name).join('、')))
+     group.append(row)
+   }
+   d.append(group)
  }
- root.append(d)
+ d.append(el('footer','','未填不计入统计，前瞻不影响 2026 年报。消费按实际月份归档，价格与结束日待核。'))
+ root.append(css,d)
 }
