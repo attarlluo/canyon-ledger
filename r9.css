@@ -1,0 +1,21 @@
+/* R9: a single shared legend and a month-tinted, borderless calendar. */
+#history .season-page-head{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#history .season-page-head h2{flex:1}
+#history .season-page-head .calendar-legend{flex:0 0 auto}
+#history .season-page-head .calendar-legend[open]{flex:0 0 auto}
+#history .season-page-head .calendar-mark-legend,#history .season-page-head .calendar-symbol-legend{position:absolute!important;right:0;top:100%;min-width:240px;width:min(290px,calc(100vw - 55px));z-index:9;box-shadow:0 7px 20px #683c3922}
+#history .season-page-head .calendar-symbol-legend{top:auto;transform:translateY(calc(100% + 8px));bottom:-70px}
+#history .season-calendar{--calendar-paper:color-mix(in srgb,var(--month) 10%,#fffdf9);background:var(--calendar-paper);border:0;border-radius:0;box-shadow:none;padding:10px 7px 12px}
+#history .season-month-tab{--calendar-paper:color-mix(in srgb,var(--month) 10%,#fffdf9);background:var(--calendar-paper)}
+#history .season-month-tab[aria-pressed=true]{background:var(--calendar-paper);color:var(--month);border:1.5px solid var(--month);box-shadow:0 2px 0 var(--wash);font-weight:800}
+#history .season-month-tab:is([data-month="2"],[data-month="7"],[data-month="8"],[data-month="9"])[aria-pressed=true]{color:#24483b}
+#history .season-weekdays{color:#725c68}
+#history .season-day-grid{grid-auto-rows:54px;background:repeating-linear-gradient(to bottom,transparent 0 53px,color-mix(in srgb,var(--month) 14%,transparent) 53px 54px)}
+#history .season-day .date-number{font-size:1.15rem;line-height:1;font-weight:650;min-width:32px;height:32px}
+#history .season-day.has-events .date-number,#history .season-day[aria-pressed=true] .date-number{font-weight:800}
+#history .season-day:disabled .date-number{font-weight:550}
+#history .hand-ring{width:38px!important;height:38px!important}
+@media(max-width:380px){#history .season-calendar{padding-inline:3px}#history .season-day-grid{grid-auto-rows:52px;background:repeating-linear-gradient(to bottom,transparent 0 51px,color-mix(in srgb,var(--month) 14%,transparent) 51px 52px)}}
+#history .season-page-head .calendar-legend[open]{flex:1 1 100%}
+#history .season-page-head .calendar-legend[open] .calendar-mark-legend,#history .season-page-head .calendar-legend[open] .calendar-symbol-legend{position:static!important;width:auto;min-width:0;transform:none;box-shadow:none;margin:3px 0}
+#history .season-day-grid{touch-action:pan-y;user-select:none;-webkit-user-select:none}

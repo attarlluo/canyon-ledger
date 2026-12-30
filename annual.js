@@ -21,7 +21,7 @@ for(let r=50;r<=250;r+=50)poly(axes.map(()=>r),'#d7c9bc')
 axes.forEach((_,i)=>{g.beginPath();g.moveTo(450,340);g.lineTo(...xy(i,250));g.stroke()})
 if(axes.every(x=>x[1]!=null))poly(axes.map(x=>x[1]*2.5),'#852849',true)
 axes.forEach(([s,v],i)=>{let [x,y]=xy(i,307);if(i%3){x+=i<3?42:-42;y+=i===1||i===5?-18:3}g.textAlign='center';g.font='bold 34px sans-serif';g.fillStyle='#402d40';g.fillText(s,x,y,220);g.fillStyle=rose;g.fillText(v==null?'—':v+'%',x,y+41);if(v!=null){g.beginPath();g.arc(...xy(i,v*2.5),8,0,7);g.fill()}})
-chart.append(el('b','','02   /   消费偏好雷达'),c,el('small','',(p.length?'各轴按该项已填付费笔数计算。':'暂无付费记录，按各项已填记录展示。')+'高分为 4–5 分。折扣商店含神秘及奇幻商店。缺项以 — 表示，数据齐全后连线。'))
+chart.append(uxHeading('b','02   /   消费偏好雷达',(p.length?'各轴按该项已填付费笔数计算。':'暂无付费记录，按各项已填记录展示。')+'高分为 4–5 分。折扣商店含神秘及奇幻商店。缺项以 — 表示，数据齐全后连线。','雷达图'),c)
 wrap.append(chart)
 let review=el('article','essay'),say=s=>review.append(el('p','',s))
 review.append(el('b','','03   /   写给今年的你'))
@@ -36,8 +36,7 @@ if(miss)say('今年的意难平留给「'+miss.name+'」。如果它明天回来
 else if(unused.length&&main.label!=='衣柜策展人')say('还有 '+unused.length+' 款被标了很少用。下次想换新衣，先问问「'+unused[0].name+'」上回出场是哪一天。')
 let priced=p.filter(x=>+x.m>0).sort((a,b)=>b.m-a.m)
 if(priced.length>1){let x=priced[0];say('「'+x.name+'」独占已填分摊的 '+(100*x.m/sum(priced,'m')).toFixed(1)+'%。'+(x===fav?'花费榜和心动榜，这次坐在了同一桌。':x.feel==='后悔买了'?'最贵的一课，你已经给它写好了评语。':'它在你的红榜上也能坐到这个位置吗？'))}
-review.append(el('small','','仅供娱乐。各偏好按占比、命中笔数与特征权重综合排序，选出主人格和不同维度的隐藏属性。只在本机计算。'))
-wrap.append(review)
+review.append(uxDetails('消费人格计算口径','仅供娱乐。各偏好按占比、命中笔数与特征权重综合排序，选出主人格和不同维度的隐藏属性。只在本机计算。'));const letter=uxDetails('写给今年的你 · 阅读长评',review);letter.classList.add('ux-long-review');wrap.append(letter)
 }
 const boardTitles=['红榜','黑榜','愿望单'],hues=[rose,ink26,"#096784"],tiers=['夯','顶级','人上人','NPC','拉'],tierColors=['#ff6976','#ffc345','#52d5b0','#4568aa','#452f6b']
 function ranking(){
@@ -75,7 +74,7 @@ let tool=el('div','boardTools'),undo=btn('撤销调榜',()=>{let after=positions
 undo.disabled=!boardHistory.length
 tool.append(undo,btn('查看成图 ↓',()=>$('pic').scrollIntoView({behavior:motionOK()?'smooth':'instant',block:'center'})))
 root.append(tool)
-root.append(el('p','','每榜最多 5 款。拖动左侧手柄或点箭头调序，移除只影响分享卡。快选红黑榜优先，未评价不猜喜恶。手动编辑后点恢复推荐可重新同步。'))
+root.append(uxDetails('调榜说明','每榜最多 5 款。拖动左侧手柄或点箭头调序，移除只影响分享卡。快选红黑榜优先，未评价不猜喜恶。手动编辑后点恢复推荐可重新同步。'))
 board.forEach((ids,j)=>{
 let d=el('article','breakdown'),top=el('div','flex'),body=el('div')
 function commit(reset=false){boardHistory.push(db.boards?.map(x=>x?.slice()||null)||[]);if(boardHistory.length>12)boardHistory.shift();let after=positions('#boards .entry');db.boards=auto.map((_,k)=>j===k?(reset?null:ids):db.boards?.[k]??null);save();showBoards();after();notice(reset?'已恢复推荐':boardTitles[j]+'已更新')}
@@ -94,7 +93,7 @@ q.oninput=()=>{let matches=options.filter(i=>norm(all[i]).includes(norm(q.value)
 D.replaceChildren(btn('关闭',()=>D.close()),el('h2','','添加到'+boardTitles[j]),q,pool);q.oninput();D.showModal();D.scrollTop=0
 }))
 })
-}else if(panel26===1)root.append(el('p','','按已持有皮肤分档。夯＝年度最爱或超爱，顶级＝买得值或还不错，人上人＝喜欢但买贵了，NPC＝很少用或还行，拉＝后悔或不合心意。每档最多 5 款，最爱和很少用在各自档内优先，再按好评取高分、低评取低分，同分按库顺序。未评价或还没试够暂不排。'))
+}else if(panel26===1)root.append(uxDetails('分档规则','按已持有皮肤分档。夯＝年度最爱或超爱，顶级＝买得值或还不错，人上人＝喜欢但买贵了，NPC＝很少用或还行，拉＝后悔或不合心意。每档最多 5 款，最爱和很少用在各自档内优先，再按好评取高分、低评取低分，同分按库顺序。未评价或还没试够暂不排。'))
 refresh()
 }
 function nIsHero(n){return /英雄本体/.test(n)}

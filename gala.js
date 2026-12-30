@@ -136,7 +136,7 @@ let previous=scene,old=$('stage').querySelector('.film img:not(.leaving)'),dir=i
 if(old&&i!==previous&&(i<0||i>7))return
 scene=Math.max(0,Math.min(7,i))
 if(scene!==0||previous!==0)reportVisible=false
-let s=$('stage'),img=el('img'),links=el('div','steps'),buttons=el('div','wrap'),a=el('a','file','保存本幕'),tip=el('p','','左右滑动翻页 · 长按图片也可保存')
+let s=$('stage'),img=el('img'),links=el('div','steps'),buttons=el('div','wrap'),a=el('a','file','保存本幕'),tip=el('div','ux-report-help');tip.append(uxHint('年报操作','左右滑动翻页，长按图片也可保存。'))
 img.alt=scene===0?acts[scene]+' · '+ownershipLine(ownershipCounts(rows())):acts[scene];img.decoding='sync';img.className=scene===1?'reveal':''
 acts.forEach((t,k)=>{let b=btn('',()=>gala(k),k<=scene?'lit':'');b.setAttribute('aria-label',t);b.setAttribute('aria-current',String(k===scene));links.append(b)})
 let last=btn('上一幕',()=>gala(scene-1));last.disabled=!scene
@@ -151,7 +151,7 @@ let controls=el('div','reportControls')
 if(scene===0){
 let toggle=btn(reportVisible?'隐藏金额与点券':'查看金额与点券',()=>{reportVisible=!reportVisible;gala(0);$('reportReveal').focus({preventScroll:true})})
 toggle.id='reportReveal';toggle.setAttribute('aria-pressed',String(reportVisible));controls.append(toggle)
-tip.textContent=reportVisible?'当前图片含账目，保存前可先隐藏':'保存和长按均隐藏账目 · 左右滑动翻页'
+tip.replaceChildren(uxHint('年报操作',reportVisible?'左右滑动翻页，长按图片也可保存。当前图片含账目，保存前可先隐藏。':'保存和长按均隐藏账目；左右滑动翻页。'));if(reportVisible){let w=el('p','ux-report-warning','当前图片含账目');tip.prepend(w)}
 a.textContent=reportVisible?'保存含金额图':'保存本幕'
 if(reportVisible){if(!conversion||previous!==0)conversion=sampleCost();exchange()}
 }
@@ -162,23 +162,23 @@ cinematic(frame,img,old,previous===scene?0:dir,c,scene,JSON.stringify([year,repo
 }
 function extraCharts(C,p){
 let article=el('article','breakdown'),grid=el('div','awardsG')
-article.append(el('h2','','年度颁奖台'),grid)
+article.append(uxHeading('h2','年度颁奖台','点击奖项看颁奖卡。'),grid)
 awards().forEach((x,j)=>grid.append(btn(acts[j+2]+'\n'+(x?x.name:'暂缺')+'  ›',()=>{scene=j+2;jump(4)})))
-article.append(el('small','','点击奖项看颁奖卡。最爱优先本人勾选，性价比取最高的 4–5 分，其次看买得值。后悔程度优先，意难平只看后悔没买。性价比同分优先买得值，再按库顺序。'))
+article.append(uxDetails('奖项评选规则','最爱优先本人勾选，性价比取最高的 4–5 分，其次看买得值。后悔程度优先，意难平只看后悔没买。性价比同分优先买得值，再按库顺序。'))
 C.append(article)
 let q=el('article','breakdown'),points=p.filter(x=>has(x,'m')&&x.heart),area=el('div','quad'),out=el('div')
-q.append(el('h2','','心动值 × 实付分摊'),el('p','',points.length+' 款同时填写。点款名查看详情。'))
+q.append(uxHeading('h2','心动值 × 实付分摊','点款名查看详情。','心动四象限'),el('p','',points.length+' 款同时填写'))
 if(points.length){
 let vals=points.map(x=>+x.m).sort((a,b)=>a-b),mid=(vals[Math.floor(vals.length/2)]+vals[Math.floor((vals.length-1)/2)])/2
 ;['捡到宝','贵但值','买了个寂寞','年度冤种'].forEach((name,j)=>{
 let b=el('div');b.append(el('b','',name))
 points.filter(x=>(x.heart>=4?0:2)+(+x.m>mid?1:0)===j).forEach(x=>b.append(btn(x.name+' · '+x.heart+'分 / ¥'+x.m,()=>openRow(x.i))))
 area.append(b)})
-q.append(area,el('small','','横轴按分摊中位数 ¥'+Number(mid.toFixed(3))+' 划分，等于中位数在左。纵轴 4–5 分在上，1–3 分在下。'))
-}else q.append(el('small','','精填时补上心动值和实付分摊即可点亮，不用颜值或手感代替。'))
+q.append(area,uxDetails('四象限口径','横轴按分摊中位数 ¥'+Number(mid.toFixed(3))+' 划分，等于中位数在左。纵轴 4–5 分在上，1–3 分在下。'))
+}else q.append(uxDetails('如何点亮','精填时补上心动值和实付分摊即可点亮，不用颜值或手感代替。'))
 C.append(q)
 let d=el('article','breakdown'),track=el('div','monthsG'),detail=el('div')
-d.append(el('h2','','十二个月的消费轨迹'),el('div','spectrum'),el('p','','按归档月统计，默认首次填写时的活动开场月，精填可改。？表示未知，* 表示金额未填全。点月份查看记录。'),track,detail)
+d.append(el('h2','','十二个月的消费轨迹'),el('div','spectrum'),uxDetails('月度统计口径','按归档月统计，默认首次填写时的活动开场月，精填可改。？表示未知，* 表示金额未填全。点月份查看记录。'),track,detail)
 let sets=Array.from({length:13},(_,i)=>p.filter(x=>(+x.month||0)===i)),max=Math.max(1,...sets.slice(1).map(a=>sum(a,'m')))
 function choose(i){
 monthG=i;monthStyle(detail,i);detail.classList.toggle('monthDetail',!!i);detail.replaceChildren(el('h3','',i?i+' 月':'月份待补'))

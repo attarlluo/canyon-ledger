@@ -7,8 +7,8 @@ function refreshLedger(catalogOnly=false){
  let a=book.years[year],r=summary(book,year),p=$(catalogOnly?'catalogPanel':'ledgerPanel')
  p.replaceChildren()
  if(!catalogOnly){
-  let hero=el('div','ledgerHero'),eyebrow=el('small','','峡谷账本 / ACCOUNT LEDGER'),title=el('h2','','充值流水'),tag=el('span','ledgerYear',year)
-  hero.append(eyebrow,title,tag,el('p','','每一笔都算数。'))
+  let hero=el('div','ledgerHero'),title=el('h2','','充值流水'),tag=el('span','ledgerYear',year)
+  hero.append(title,tag)
   p.append(hero,chargeStrip(a,year))
  }
  if(!catalogOnly){
@@ -41,7 +41,7 @@ function refreshLedger(catalogOnly=false){
  d=detail('余额与简易充值');let opening=field(d,'期初点券 · 留空沿用上年实录',a.opening),closing=field(d,'年末点券',a.closing),credit=field(d,'全年充值到账点券',a.credit)
  let detailed=a.transactions.some(t=>t.type==='充值')
  credit.disabled=$('cash').disabled=detailed
- d.append(el('p','',detailed?'已有逐笔充值，年度汇总已锁定。':'充值现金在下方填写。切换逐笔前先清空两项充值汇总。'),btn('保存余额',()=>transact((b,x)=>Object.assign(x,{opening:opening.value,closing:closing.value,credit:credit.value}))))
+ d.append(detailed?el('p','','已有逐笔充值，年度汇总已锁定。'):uxDetails('年度汇总说明','充值现金在下方填写，切换逐笔前先清空两项充值汇总。'),btn('保存余额',()=>transact((b,x)=>Object.assign(x,{opening:opening.value,closing:closing.value,credit:credit.value}))))
  }
  function linkList(d,split){
   // Stable IDs; a two-stage selector groups heroes by pronounced pinyin initial.
@@ -90,7 +90,7 @@ function refreshLedger(catalogOnly=false){
  }
  if(!catalogOnly){
  d=detail('其他流水 · 礼包 / 抽奖 / 调整')
- d.append(el('p','','同一消费只录一次。多款在此关联后，清单只标持有，不再填点券或分摊。赠送、返还填正数，调整可负。'))
+ d.append(uxDetails('流水填写说明','同一消费只录一次。多款在此关联后，清单只标持有，不再填点券或分摊。赠送、返还填正数，调整可负。'))
  let grid=el('div','ledgerFormGrid');d.append(grid);let type=choose(grid,'流水类型',types.slice(1)),date=field(grid,'发生月份',year===chinaDay().slice(0,4)?chinaDay().slice(0,7):year+'-01','month'),cash=field(grid,'现金元'),points=field(grid,'点券'),memo=field(d,'渠道或凭据备注'),links=linkList(d,true);cash.inputMode='decimal';points.inputMode='numeric'
  type.onchange=()=>{cash.disabled=!types.slice(0,2).includes(type.value);points.disabled=type.value==='直接支付'}
  type.onchange()
@@ -102,7 +102,7 @@ function refreshLedger(catalogOnly=false){
  let id=t.skins[0],x=a.items[id],candidates=a.legacyLinks?.[id]||provenance(id,x,year,book)
  t.memo=(x.how||'')+(candidates.length?' · 活动候选 '+candidates.join(' / '):'')
  }
- let row=el('article','receipt');let m=+(t.date?.slice(5,7)||t.month||0);if(m)monthStyle(row,m);row.append(el('p','',[t.date?.slice(0,7)||year+(t.month?' / '+t.month+' 月':''),t.type,t.memo,known(t.cash)?t.cash+' 元':'',known(t.points)?t.points+' 点券':'',...t.skins.map(i=>byId.get(i)+(known(t.split[i])?' ¥'+t.split[i]:''))].filter(Boolean).join(' · ')),el('small','receiptID','流水编号 '+t.id))
+ let row=el('article','receipt');let m=+(t.date?.slice(5,7)||t.month||0);if(m)monthStyle(row,m);row.append(el('p','',[t.date?.slice(0,7)||year+(t.month?' / '+t.month+' 月':''),t.type,t.memo,known(t.cash)?t.cash+' 元':'',known(t.points)?t.points+' 点券':'',...t.skins.map(i=>byId.get(i)+(known(t.split[i])?' ¥'+t.split[i]:''))].filter(Boolean).join(' · ')),uxDetails('流水编号',el('small','receiptID',t.id)))
  if(t.type==='充值'&&t.date&&!t.calc)row.append(btn('编辑充值',()=>editCharge(t)))
  if(t.calc)row.append(el('p','',t.calc.channel+' · '+t.calc.count+' 次 · 含赠送 '+(t.calc.gift||0)+' · 另有绑定 '+(t.calc.bound||0)),btn('编辑充值',()=>editCharge(t)))
  if(a.transactions.includes(t))row.append(btn('撤销此笔',()=>confirm('确认撤销这笔流水？')&&transact((b,x)=>x.transactions=x.transactions.filter(u=>u.id!==t.id))))
@@ -113,7 +113,7 @@ function refreshLedger(catalogOnly=false){
  for(let [id,y] of holdings(book))d.append(el('p','',y+' · '+byId.get(id)))
  d=detail('登记活动 · 首发 / 返场')
  let title=field(d,'活动名称'),kind=choose(d,'性质',['返场','首发']),start=field(d,'开始',year+'-01-01','date'),end=field(d,'结束（可跨年）',year+'-01-01','date'),channel=field(d,'渠道'),price=field(d,'官方价格说明'),url=field(d,'来源网址'),verified=choose(d,'状态',['待核实','已核实']),skins=linkList(d,false)
- d.append(el('p','','待核实活动保存在备份内。只有标为已核实、提供 HTTPS 来源且已开场的活动会进入盘点。'))
+ d.append(uxDetails('活动收录规则','待核实活动保存在备份内。只有标为已核实、提供 HTTPS 来源且已开场的活动会进入盘点。'))
  d.append(btn('保存活动',()=>transact(b=>{check(title.value.trim()&&start.value.startsWith(year)&&(verified.value!=='已核实'||httpsSource(url.value)));b.events.push({id:'e-'+crypto.randomUUID(),event:title.value,kind:kind.value,start:start.value,end:end.value,channel:channel.value,price:price.value,url:url.value,verified:verified.value==='已核实',skins:[...skins.keys()]})})))
 }
 ;(()=>{
@@ -125,7 +125,7 @@ function refreshLedger(catalogOnly=false){
  $('cash').addEventListener('change',()=>refreshLedger())
  $('dl').download=year+'王者账本.png'
  const panel=$('migration'),msg=el('p')
- panel.append(el('h2','','迁移演示 · 仅用合成数据'),el('p','','正式站「备份 → 下载备份」，在这里选择「导入备份」。不同网址不共享记录。当前请只用演示，勿导入真实消费。'),msg)
+ const migrationGuide=uxDetails('旧版迁移与演示','正式站「备份 → 下载备份」，在这里选择「导入备份」。不同网址不共享记录。演示操作只使用合成数据。');panel.append(migrationGuide,msg)
  function preview(raw){
  try{let b=importing(book,raw)
  if(b===book||JSON.stringify(b)===JSON.stringify(book)){msg.textContent='已导入，无需重复操作';return}
@@ -133,7 +133,7 @@ function refreshLedger(catalogOnly=false){
  msg.replaceChildren(el('p','','将替换年度 '+(years.join('、')||'无')+'，保留其余年度。待确认 '+b.years[2026].pending.length+' 项。'),
  btn('下载导入原文',()=>download(raw,'原文')),btn('确认迁移',()=>{try{check(snapshot===baseline);localStorage.setItem(KEY+'.before',JSON.stringify(book));commitBook(b);goYear(years[0]||year)}catch{msg.textContent='写入失败，原账本未变'}},'primary'))
  }catch{msg.textContent='版本、格式或数据校验失败，未写入'}}
- panel.append(btn('演示 v12 迁移',()=>preview(JSON.stringify(demo()))))
+ migrationGuide.querySelector('.ux-explanation').append(btn('演示 v12 迁移',()=>preview(JSON.stringify(demo()))))
  if(localStorage.getItem(KEY+'.before'))panel.append(btn('回滚导入前快照',()=>{if(confirm('恢复整个快照？导入后的修改将丢失。')){commitBook(JSON.parse(localStorage.getItem(KEY+'.before')));goYear('2026')}}))
  book.archives.forEach((raw,i)=>panel.append(btn('下载旧档 '+(i+1),()=>download(raw,'v12-'+i))))
  for(let x of book.years[2026].pending)panel.append(el('p','','待确认 · '+JSON.stringify(x)))

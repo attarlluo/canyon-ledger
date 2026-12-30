@@ -63,6 +63,6 @@ function forecast(){
    }
    d.append(group)
  }
- d.append(el('footer','','已核实且开场的活动进入对应年度清单。消费按实际月份归档，未确认的价格与结束日暂留空。'))
+ const help=el('div','outlookHelp');help.append(uxHint('前瞻收录规则','已核实且开场的活动进入对应年度清单。消费按实际月份归档，未确认的价格与结束日暂留空。'));d.append(help)
  root.append(css,d)
 }

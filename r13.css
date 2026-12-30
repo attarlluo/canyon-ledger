@@ -1,0 +1,31 @@
+/* R13 — quieter masthead, one navigation hierarchy, two-ended disclosures. */
+main header{padding-top:calc(14px + env(safe-area-inset-top));box-shadow:none;background:none;border:0;border-radius:0;margin-bottom:0}
+main header>.flex{display:flex;flex-wrap:nowrap;align-items:center;gap:12px}
+main header>.flex>div{flex:1 1 auto;min-width:0}
+main header>.flex h1{font-size:clamp(1.52rem,6.25vw,2.4rem);margin:0;white-space:nowrap;letter-spacing:.01em}
+main header #years{flex:0 0 auto;width:auto;min-width:88px;font-size:.95rem;padding-inline:10px;border-radius:13px}
+#utility{margin-top:3px}
+main nav.wheel-nav{border:0!important;background:transparent!important;box-shadow:none!important}
+main nav.wheel-nav>button.wheel-current{border:0!important;box-shadow:none!important}
+main nav.wheel-nav #wheelSubButton{border:0!important;box-shadow:none!important;padding-inline:8px;color:#785560}
+#history .season-page-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;margin:3px 0 10px}
+#history .season-page-head>button{grid-column:1/-1;justify-self:start;min-height:44px;padding:8px 2px;color:#8e6b77;font-size:.86rem}
+#history .season-page-head h2{font-size:1.5rem;letter-spacing:.055em;margin:0;line-height:1.4}
+#history .season-page-head .calendar-legend{justify-self:end;align-self:center;min-width:58px}
+#history .season-page-head .calendar-legend>summary{background:none!important;box-shadow:none!important;padding-inline:4px;min-height:44px;min-width:44px;border:0;color:#8a6a74}
+#history .season-page-head .calendar-legend[open]{grid-column:1/-1;justify-self:stretch}
+#history .season-page-head .calendar-legend[open]>summary{justify-content:flex-end}
+#mode,#tools>#new,#tools .flex>#new{display:none!important}
+#intro .select-all-context{font-size:.83rem;color:#805165;min-height:44px;border:0;background:transparent;margin-left:8px}
+.collapse-end{
+ display:none;min-height:44px;min-width:64px;width:auto;margin:8px auto 0;padding:7px 15px;
+ border:0!important;border-radius:8px;background:transparent!important;color:#7b5a66!important;
+ font:600 .85rem/1.4 system-ui;box-shadow:none!important;text-align:center;
+}
+details[open]>.collapse-end{display:block}
+details>.collapse-end:focus-visible{outline:2px solid #24695c;outline-offset:2px}
+details>summary{scroll-margin-top:12px}
+@media(max-width:350px){main header>.flex h1{font-size:1.3rem}main header #years{min-width:78px;padding-inline:7px;font-size:.87rem}}
+#history .season-page-head .calendar-legend{background:none!important;box-shadow:none!important;border:0!important;border-radius:0}
+#history .season-page-head .calendar-legend>summary{background:transparent!important}
+main header #years{width:108px}

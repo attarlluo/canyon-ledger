@@ -1,0 +1,48 @@
+/* R6: a scroll-safe navigation, tactile dial, and a separate season calendar. */
+#guess .fillEstimate input{appearance:textfield;-moz-appearance:textfield;border:0;border-bottom:2px solid #b65d68!important;box-shadow:none;outline-offset:4px}
+#guess .fillEstimate input::-webkit-inner-spin-button,#guess .fillEstimate input::-webkit-outer-spin-button{appearance:none;margin:0}
+#guess .fillEstimate input:focus:not(:focus-visible){outline:none}
+main nav.wheel-nav{position:relative!important;top:auto!important;z-index:2;overflow:hidden;background:#fcf6ee!important;border-block:1px solid #e2ccc2;box-shadow:none;margin:0 0 10px;padding:6px 0;touch-action:pan-y}
+main nav.wheel-nav .wheel-space{position:relative;min-height:44px;align-items:center;justify-content:center;padding:0 12px;touch-action:pan-y}
+.wheel-groove{width:100%;height:8px;background:repeating-linear-gradient(90deg,#b58a9650 0 2px,transparent 2px 12px),linear-gradient(#e7d1d4,#f8ece7);border:1px solid #d8b7bd;border-radius:10px}
+.wheel-thumb{position:absolute;left:8%;top:50%;transform:translateY(-50%);width:42px;height:34px;border:1px solid #d8aeb6;background:linear-gradient(125deg,#fffaf0,#e8c9c8);box-shadow:0 2px 5px #92546130,inset 0 0 0 2px #fff6;color:#8c4054;border-radius:17px;display:grid;place-items:center;font:700 1.1rem/1 system-ui}
+.wheel-dragging .wheel-track button.dial-picked{color:white!important;background:#8d3048!important;border-color:#7a2840!important;box-shadow:0 4px 10px #793b4a35!important;transform:scale(.97)}
+.wheel-dragging .wheel-track{scroll-snap-type:none}
+#ledgerSubnav{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:0 0 10px;touch-action:pan-x pan-y;white-space:nowrap}
+#ledgerSubnav::-webkit-scrollbar{display:none}
+#ledgerSubnav button{font-size:.84rem;flex:0 0 auto;min-height:44px;white-space:nowrap;border:1px solid transparent;background:transparent;padding:7px 11px;border-radius:13px;color:#73505b}
+#ledgerSubnav button[aria-pressed=true]{color:#872a43;background:#f0d9e0;border-color:#d5adb9;font-weight:700}
+section.atHome:not(.inSeasons):not(.inJournal)>#history{display:none!important}
+section.inSeasons>#history{display:block!important}
+section.inSeasons>#historyCover,section.inSeasons>#forecast,section.inSeasons>#routeMap,.inJournal>#routeMap,section:not(.atHome)>#routeMap{display:none!important}
+.route-map{position:relative;padding:18px 15px 16px;margin:15px 0 28px;border:1px solid #e1c7c9;border-radius:22px 22px 10px 22px;background:radial-gradient(ellipse at top,#faeae3,#fff9ee 61%,#e9edf1);box-shadow:0 5px 14px #7c435313}
+.route-map-title{display:flex;align-items:baseline;justify-content:space-between;gap:6px;border-bottom:1px dashed #d4b5ba;padding-bottom:9px}
+.route-map-title h2{margin:0;font:700 1.25rem/1.4 var(--serif);color:#78384d}.route-map-title>span{font-size:.78rem;color:#815866}
+.route-map-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:13px;position:relative}
+.route-map-grid::before{content:'';position:absolute;inset:9px 8%;background:repeating-linear-gradient(90deg,transparent 0 10%,#ddc0c650 10% 10.5%,transparent 10.5% 31%);pointer-events:none}
+.route-map .route-node{position:relative;min-height:76px;border:1px solid #debec3;border-radius:13px;background:#fffaf3;color:#734155;display:grid;place-items:center;align-content:center;gap:3px;padding:8px 3px;font-size:.86rem;box-shadow:0 3px 0 #e8d3d1}
+.route-map .route-calendar{grid-column:span 3;min-height:60px;display:flex;justify-content:center;gap:10px;background:#f4e2df}
+.route-glyph{font-size:1.23rem;line-height:1;color:#9c545d}
+.route-book{--r:#d3e6d9}.route-shop{--r:#f1dfba}.route-all{--r:#d9e4ed}.route-deep{--r:#f1d8e5}.route-quick{--r:#e3dbf1}.route-custom{--r:#f2e0d9}
+.route-map .route-node:not(.route-calendar){background:linear-gradient(145deg,var(--r),#fffaf4)}
+.season-page-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
+.season-page-head h2{font:700 1.5rem/1.35 var(--serif);color:#773348;margin:0}
+.season-page-head button{background:none;border:0;padding:8px 0;color:#8d4160;min-height:44px}
+.season-month-grid{padding:13px 0 15px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:650px;margin:auto}
+#history .season-month{padding:0 0 9px;overflow:hidden;color:#41363d;background:#fffaf4;border:1px solid var(--month,#d5a9b5);border-radius:11px;min-height:95px;display:grid;gap:4px;text-align:center;box-shadow:0 3px 0 var(--wash)}
+#history .calendar-page{display:grid;gap:0;background:var(--wash);padding:6px 2px 5px;border-bottom:1px dotted var(--month);color:#38303d}
+.calendar-page>span{font:600 .66rem/1.3 var(--num);letter-spacing:.12em}.calendar-page b{font:700 1.4rem/1.15 var(--serif)}
+.season-month .month-events,.month-count{font:600 .82rem/1.3 var(--num)}.season-month .month-count{color:#72515f}
+#journal .journalMonths button[aria-pressed=true]{background:var(--month)!important;border-color:var(--month)!important;outline:2px solid var(--month);color:#fff!important;text-shadow:0 1px 3px #000a}
+#journal .journalMonths button[data-month="2"][aria-pressed=true],#journal .journalMonths button[data-month="7"][aria-pressed=true],#journal .journalMonths button[data-month="8"][aria-pressed=true],#journal .journalMonths button[data-month="9"][aria-pressed=true]{color:#192c2b!important;text-shadow:none}
+.historyCover .historyTitle h2,.historyCover .coverYear,.season-page-head h2{font-family:var(--serif);font-weight:700;letter-spacing:.055em}
+#history .era>summary b{font:700 1.24rem/1.4 var(--serif)}.month-count,#progressNote b{font-variant-numeric:lining-nums tabular-nums}
+.spotlight-ring{transition:none!important}
+@media(max-width:480px){#ledgerSubnav button{padding-inline:9px}.season-month-grid{gap:7px}.route-map{padding-inline:11px}.route-map-grid{gap:7px}}
+/* Prevent old absolute utility offsets from shifting the new in-flow gear onto the nav at tablet widths. */
+#utility #motionPref,#motionPref{position:relative!important;inset:auto!important;transform:none!important;z-index:5;margin:0!important}
+#utility{position:relative!important;z-index:4}
+#utility #settingsToggle{position:relative!important;inset:auto!important}
+.season-month-grid{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch}
+#history .season-month{flex:0 1 calc((100% - 20px)/3);max-width:180px;min-width:74px}
+@media(max-width:480px){#history .season-month{flex-basis:calc((100% - 14px)/3)}}

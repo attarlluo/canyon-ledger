@@ -29,6 +29,18 @@ const catalogIncrement = {
       "name": "澜 · 愿照·九州拓",
       "aliases": [],
       "source": "official"
+    },
+    {
+      "id": "k-gaojianli-huitailang",
+      "name": "高渐离 · 灰太狼",
+      "aliases": [],
+      "source": "official"
+    },
+    {
+      "id": "k-ake-hongtailang",
+      "name": "阿轲 · 红太狼",
+      "aliases": [],
+      "source": "official"
     }
   ],
   "announcements": [
@@ -95,21 +107,25 @@ const catalogIncrement = {
       "price": "",
       "channel": "喜羊羊、美羊羊登场",
       "previewYear": 2027
-    },
-    {
-      "id": "s46-pass",
-      "event": "喜灰联动战令",
-      "kind": "战令",
-      "skins": [],
-      "start": "2026-12-29",
-      "end": null,
-      "url": "https://www.taptap.cn/moment/886683496091747740?group_id=128",
-      "announced": "2026-12-28",
-      "verified": true,
-      "price": "",
-      "channel": "喜灰联动战令",
-      "previewYear": 2027
     }
   ],
-  "updates": []
+  "updates": [
+    {
+      "id": "s46-pass",
+      "event": "S46 喜灰联动战令",
+      "kind": "战令",
+      "skins": [
+        "k-gaojianli-huitailang",
+        "k-ake-hongtailang"
+      ],
+      "start": "2026-12-29",
+      "end": null,
+      "url": "https://www.taptap.cn/moment/886703206980127610?group_id=128",
+      "announced": "2026-12-28",
+      "verified": true,
+      "price": "高渐离·灰太狼：免费战令，可免费升至史诗；阿轲·红太狼：188点券进阶战令。",
+      "channel": "喜灰联动战令"
+    }
+  ]
 };
+// Append only. Never reorder the v12 snapshot or infer identity from a skin title alone.

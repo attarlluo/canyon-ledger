@@ -1,0 +1,53 @@
+/* R12 — disclosure heads share their own parent paper, not a second card. */
+#catalogPanel>details{
+ padding:0 17px;
+ overflow:hidden;
+ border:1px solid #e8d8d0;
+}
+#catalogPanel>details>summary{
+ background:none;
+ min-height:54px;
+ padding:14px 0;
+ color:#783c52;
+ border:0;
+ font:680 1rem/1.4 system-ui,sans-serif;
+}
+#catalogPanel>details>summary::after{color:#a06577;flex:none}
+#catalogPanel>details[open]{padding-bottom:15px}
+#catalogPanel>details[open]>summary{
+ border-bottom:1px solid #e8d5db;
+ margin-bottom:12px;
+}
+#catalogPanel>details>label{margin:9px 0}
+#catalogPanel>details :is(input,select){
+ background:#fffdf8;color:#48333e;
+ border:1px solid #e0d3cc;
+ border-radius:11px;
+ min-height:44px;
+}
+#catalogPanel>details>button{margin-top:8px}
+#catalogPanel>details>summary:focus-visible{outline:2px solid #24695c;outline-offset:-3px}
+/* The monthly cards already carry their tint and left rule; avoid double
+   tinting the entire disclosure rectangle or giving nested help a hard edge. */
+#list details[data-month]>summary,#list details[data-month][open]>summary{
+ background:none;
+}
+#list details[data-month]>summary:before{border-radius:3px;inset:6px auto 6px 0}
+#list details[data-month][open]>summary{border-bottom:1px solid color-mix(in srgb,var(--month) 13%,transparent)}
+#list details[data-month] .wall{
+ background:radial-gradient(ellipse 80% 80% at center,var(--veil),transparent 100%);
+}
+main>section>details:not(.agenda):not(.ux-disclosure)>summary,
+#quickGuide>summary,
+#edit details:not(.ux-disclosure)>summary{
+ background:none;color:var(--wine);
+}
+main>section>details:not(.agenda):not(.ux-disclosure)>summary::after,
+#quickGuide>summary::after,
+#edit details:not(.ux-disclosure)>summary::after{color:#9f6376}
+#migration details.ux-disclosure,
+#ledgerPanel .ledgerCard details.ux-disclosure{
+ background:none;
+ box-shadow:none;
+ border:0;
+}

@@ -13,19 +13,15 @@ function bankScale(k,n){
  ['#ffd45c','#f6b844','#c5b95a','#83b881','#41aba1','#1695bb','#167cc5','#175eae','#23418d','#16275e']
  return Array.from({length:n},(_,i)=>ramp[n===1?7:Math.round(i*9/(n-1))])
 }
-function navState(i){
- let list=[...document.querySelectorAll('nav button')]
- list.forEach(b=>{let active=+b.dataset.page===i;b.classList.toggle('on',active);b.setAttribute('aria-current',active?'page':'false')})
- document.querySelector('nav').style.setProperty('--step',list.findIndex(b=>+b.dataset.page===i))
-}
+function navState(i){wheelState(i)}
 function buildNav(){
- const icons=['M5 5h14v16H5z M9 3v4h6V3z M9 12h6 M9 16h4','M4 20V10h3v10z M11 20V4h3v16z M18 20v-7h3v7z','M12 3v12 M7 8l5-5 5 5 M5 12H3v9h18v-9h-2','M4 4h16v5H4z M6 9v11h12V9 M10 13h4','M6 3h12v5a6 6 0 0 1-12 0z M6 5H2q0 7 6 7 M18 5h4q0 7-6 7 M12 14v6 M7 21h10']
+ const icons=['M5 5h14v16H5z M9 3v4h6V3z M9 12h6 M9 16h4','M4 20V10h3v10z M11 20V4h3v16z M18 20v-7h3v7z','M12 3v12 M7 8l5-5 5 5 M5 12H3v9h18v-9h-2','M4 4h16v5H4z M6 9v11h12V9 M10 13h4','M6 3h12v5a6 6 0 0 1-12 0z M6 5H2q0 7 6 7 M18 5h4q0 7-6 7 M12 14v6 M7 21h10','M4 4h16v16H4z M8 9h8 M12 6v6 M8 16h8']
  let nav=document.querySelector('nav'),nodes=[...nav.querySelectorAll('button')]
- icons.push('M4 4h16v16H4z M8 9h8 M12 6v6 M8 16h8')
  for(let k of [0,1,4,2,5,3]){
- let b=nodes[k],svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS(svg.namespaceURI,'path')
- path.setAttribute('d',icons[k]);svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.append(path);b.prepend(svg);b.dataset.page=k;nav.append(b);b.onclick=()=>jump(k)}
- document.querySelector('header .line').append(document.getElementById('saved'))
+  let b=nodes[k],svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS(svg.namespaceURI,'path')
+  path.setAttribute('d',icons[k]);svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.append(path);b.prepend(svg);b.dataset.page=k;nav.append(b);b.onclick=()=>jump(k)}
+ document.getElementById('utility').append(document.getElementById('saved'))
+ mountWheel(nav,[0,1,4,2,5,3].map(k=>nodes[k]))
  navState(0)
 }
 function yearThread(g,y){

@@ -1,0 +1,31 @@
+/* R8: restrained handwritten calendar emphasis and fixed navigation anchors. */
+main nav.wheel-nav>button.wheel-current{width:94px;min-width:94px;max-width:94px;flex:0 0 94px;justify-content:flex-start;padding-inline:10px;transform:none!important}
+main nav.wheel-nav.wheel-open>button.wheel-current{width:94px;min-width:94px;max-width:94px;padding-inline:10px}
+main nav.wheel-nav .wheel-current svg{flex:0 0 18px}
+main nav.wheel-nav .wheel-track{margin:0;transform-origin:left center}
+main nav.wheel-nav .wheel-sub-button{transform:none!important}
+.season-month-row{position:relative;display:flex;align-items:flex-start;gap:6px;justify-content:space-between;margin-bottom:9px}
+#history .season-calendar-months{justify-content:flex-start;flex:1;min-width:0;margin:0;gap:6px}
+#history .season-month-tab{min-width:62px;padding:7px 16px;white-space:nowrap}
+#history .calendar-legend{border:0;position:relative;flex:0 0 auto;margin:0;padding:0}
+#history .calendar-legend>summary{font:600 .78rem/1.25 system-ui;color:#8c6874;min-height:44px;padding:7px 3px;border:0;cursor:pointer;gap:3px}
+#history .calendar-legend>summary::after{content:'⌄';font-size:.8rem;color:#9c7881}
+#history .calendar-legend[open]{position:static;z-index:5}
+#history .calendar-legend[open] .calendar-mark-legend,#history .calendar-legend[open] .calendar-symbol-legend{position:relative;display:flex;justify-content:flex-start;flex-wrap:wrap;gap:7px 11px;padding:7px 10px;background:#fffaf1;border:1px solid #e6d0c9;border-radius:9px}
+#history .calendar-legend[open]{flex:1 1 100%}
+.season-month-row:has(.calendar-legend[open]){flex-wrap:wrap}
+.legend-chip{display:inline-flex;gap:4px;align-items:center;font-size:.75rem;color:#795b66}.legend-chip i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.calendar-symbol-legend{font-size:.75rem;color:#815765}
+#history .season-day .date-number{position:relative;isolation:isolate}
+#history .season-day.season-boundary .date-number{color:var(--month);font-weight:800;text-decoration-line:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+#history .season-day.season-boundary[aria-pressed=true] .date-number{color:#fff;text-decoration:none}
+.hand-ring{position:absolute!important;inset:-3px!important;width:35px!important;height:35px!important;max-width:none!important;color:#c43e52;overflow:visible;pointer-events:none}
+.collab-mark:not(.draw-mark) .hand-ring{color:#bc5365}
+#history .season-day[aria-pressed=true] .hand-ring{color:#ba4b63}
+.date-major-icons{position:absolute;right:-8px;top:-7px;display:flex;gap:1px;pointer-events:none;z-index:2}
+.date-major-icons i{font:800 .66rem/1 system-ui;display:grid;place-items:center;width:11px;height:11px;background:#fffdf8;border-radius:50%;padding:0}
+.major-collab{color:#c24b66}.major-draw{color:#b2345b}
+.date-dots{gap:3px}.date-dots i{width:5px;height:5px}
+@media(max-width:480px){#history .season-month-tab{min-width:57px;padding-inline:12px}.date-dots{gap:2px}.date-dots i{width:4px;height:4px}.date-major-icons{right:-5px;top:-6px}.date-major-icons i{width:10px;height:10px;font-size:.58rem}}
+main nav.wheel-nav>button.wheel-current{white-space:nowrap!important;flex-wrap:nowrap!important;min-height:44px;height:44px;font-size:.97rem;gap:5px}
+main nav.wheel-nav>button.wheel-current .wheel-chevron{flex:0 0 auto}

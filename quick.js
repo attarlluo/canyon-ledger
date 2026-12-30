@@ -49,16 +49,14 @@ function eventScope(){
    const button=btn(label,()=>chooseStateFilter(label))
    button.dataset.status=label;states.append(button)
   }
-  bar.append(progress,toggle,el('small'),states);$('historyBack').after(bar)
+  bar.append(progress,toggle,el('small','ux-state-filter'),states);$('historyBack').after(bar)
  }
  let skipped=e.ids.filter(i=>state(i).skip).length,done=e.ids.filter(i=>!state(i).skip&&active(state(i))).length
  let expanded=section.classList.contains('showScope'),toggle=bar.children[1]
- bar.firstChild.textContent='本场已填 '+done+' / '+e.ids.length+(skipped?' · 略过 '+skipped:'')
+ bar.firstChild.replaceChildren(document.createTextNode('本场已填 '+done+' / '+e.ids.length+(skipped?' · 略过 '+skipped:'')),uxHint('本场盘点','点状态数字查看名单；再次点击返回全部。搜索和筛选会保留到下一场。切换模式或月份可离开本场。'))
  toggle.textContent=expanded?'收起工具 －':'盘点工具 ＋'
  toggle.setAttribute('aria-expanded',String(expanded))
- bar.children[2].textContent=expanded?'搜索和筛选会保留到下一场；切换模式或月份可离开本场。':
-  stateFilters.includes(filter)?'当前名单 · '+filter+'，再点一次返回本场全部款式。':
-  filter!=='全部'?'当前筛选 · '+filter+'，展开工具可调整':'点数字查看对应名单。'
+ bar.children[2].textContent=stateFilters.includes(filter)?'当前名单 · '+filter:filter!=='全部'?'当前筛选 · '+filter:''
  for(const button of bar.lastChild.children){
   const label=button.dataset.status,count=e.ids.filter(i=>stateFilterOf(state(i))===label).length
   button.textContent=label+' '+count
@@ -68,7 +66,7 @@ function eventScope(){
 function flow(){entryMonths.clear();eventScope();
 $('flows').replaceChildren(...['快速盘点','深度盘点'].map((s,j)=>btn(s,()=>setFlow(!!j),deep===!!j?'primary':'')))
 $('mode').hidden=deep;$('mode').style.display=deep?'none':''
-$('intro').textContent=deep?'只看有记录的款式。点名称逐项补填，勾选多款可统一设置。未填项保持空白。':'点已有会打开精填，可保存待补充。点心动进愿望单。已精填的记录受保护。'
+$('intro').replaceChildren(uxHint('盘点',deep?'只看有记录的款式。点名称逐项补填；勾选多款可统一设置。未填项保持空白。':'点已有会打开精填，可保存待补充。点心动进愿望单；已精填的记录受保护。'))
 for(let id of ['q','new','filters','channel'])$(id).style.display=!deep&&mode===3?'none':''
 $('series').disabled=!deep&&[2,4].includes(mode)
 $('tools').classList.toggle('marketOnly',!deep&&mode===3)
@@ -97,7 +95,11 @@ function update(){
 bar.replaceChildren()
 if(deep){let pick=el('select');for(let s of ['全部','已有','付费','免费','待分类','想买','无感'])pick.add(new Option('已选 · '+s,s));pick.value=view;pick.onchange=()=>{view=pick.value;render()};bar.append(pick)}
 let n=marked.size
-actions.replaceChildren(btn(n?'取消勾选 '+n:'勾选当前'+(deep?'':'空白'),()=>{if(n)marked.clear();else for(let i of seen)if(!state(i).skip&&(deep||!active(state(i))))marked.add(i);render()}))
+const filterIntro=$('intro')
+let selectAll=filterIntro.querySelector('.select-all-context')
+if(!selectAll){selectAll=btn('勾选全部匹配项',()=>{for(let i of seen)if(!state(i).skip&&(deep||!active(state(i))))marked.add(i);render()},'select-all-context');filterIntro.append(selectAll)}
+actions.replaceChildren()
+if(n)actions.append(btn('取消勾选 '+n,()=>{marked.clear();render()}))
 if(n){
 if(!deep)['已有','心动','无感'].forEach((s,k)=>actions.append(btn(s,()=>apply('quick',k))))
 else for(let [key,title,opts] of [['how','统一渠道',channels],['feel','统一感受',[...new Set([...yes,...free,...no])]]]){
@@ -105,8 +107,8 @@ let sel=el('select');sel.add(new Option(title,''));for(let s of opts)if(key!=='f
 sel.onchange=()=>{if(sel.value)apply(key,sel.value);sel.selectedIndex=0};actions.append(sel)
 if(key==='feel'&&sel.length===1)actions.append(el('small','','请勾选相同持有状态的款式设置感受。'))
 }
-}else actions.append(btn('看我的三榜 →',()=>{panel26=0;jump(2)},'primary'))
-if(undoBatch)actions.append(btn('撤销',()=>{notice('已撤销 '+undoBatch.length+' 项');for(let [i,x] of undoBatch)db.items[i]=x;undoBatch=null;save();render()}))
+}
+let detailButton=btn(uxShowRows?'收起记录详情':'记录详情',()=>uxSetRows(!uxShowRows));detailButton.id='uxRowDetails';detailButton.setAttribute('aria-controls','list');detailButton.setAttribute('aria-expanded',String(uxShowRows));actions.append(detailButton);if(undoBatch)actions.append(btn('撤销',()=>{notice('已撤销 '+undoBatch.length+' 项');for(let [i,x] of undoBatch)db.items[i]=x;undoBatch=null;save();render()}))
 bar.append(actions)
 }
 function allowed(x){return paid(x)?yes:held(x)?free:x.own===owns[2]?no:[]}
@@ -122,7 +124,7 @@ render()
 if(key==='quick'&&val===0&&ids.length===1){openRow(ids[0]);undoBatch=original}
 else notice('已更新 '+ids.length+' 款，可撤销')
 }
-update();L.replaceChildren()
+update();L.replaceChildren();uxSetRows(uxShowRows)
 let expanded=new Set(db.openQ||[]),firstGroup=true
 for(let [label,ids] of buckets){
 let d=el('details'),s=el('summary'),g=el('div'),eligible=ids.filter(i=>!state(i).skip&&(deep||!active(state(i))))
@@ -139,7 +141,7 @@ let x=state(i),r=el('div','quickRow'),check=el('input'),name=btn(all[i],()=>open
 r.dataset.track=i;check.type='checkbox';check.checked=marked.has(i);check.disabled=x.skip||!deep&&active(x);check.setAttribute('aria-label','勾选 '+all[i]);check.onchange=()=>{check.checked?marked.add(i):marked.delete(i);update()}
 if(!deep){g.classList.add('wall');r.classList.toggle('chosen',active(x));if(stamp===i){r.classList.add('stamped');stamp=-1}}
 let sub=[prior(i),x.skip?'已略过':'',x.own===pendingOwnership?'已有 · 待分类':x.own,x.want,x.feel,x.how,x.pick,has(x,'m')?'¥'+x.m:''].filter(Boolean)
-if(sub.length)name.append(el('small','',sub.join(' · ')))
+if(sub.length){let status=x.skip?'已略过':prior(i)|| (x.own===pendingOwnership?'待分类':paid(x)?'付费':x.own===owns[1]?'免费':deep?x.own||x.want||x.feel:'');if(status)name.append(el('span','ux-row-status',status));name.append(el('small','ux-row-meta',sub.join(' · ')))}
 r.append(check,name)
 if(!deep&&!x.skip){
 let buttons=el('div','chipsQ')

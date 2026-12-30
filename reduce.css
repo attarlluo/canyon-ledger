@@ -1,0 +1,113 @@
+/* R4 · lower reading burden, contextual disclosure, not global small-text hiding. */
+.ux-heading{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ux-hint{display:inline-flex;vertical-align:middle;align-items:center;flex:none;line-height:1}
+button.ux-hint-trigger,#ledgerPanel .ledgerCard button.ux-hint-trigger,#eventScope button.ux-hint-trigger,#stage button.ux-hint-trigger{
+ appearance:none;border:0;box-shadow:none;background:transparent;color:#795363;border-radius:50%;
+ width:36px;height:36px;min-height:0;min-width:0;padding:0;display:inline-grid;place-items:center;font:750 .95rem/1 system-ui;
+ cursor:pointer
+}
+button.ux-hint-trigger:before{content:'';position:absolute;width:21px;height:21px;border:1px solid currentColor;border-radius:50%;opacity:.7;pointer-events:none}
+button.ux-hint-trigger{position:relative}
+button.ux-hint-trigger[aria-expanded=true]{color:#8d2742;background:#f3e0e8}
+button.ux-hint-trigger:focus-visible,.ux-disclosure>summary:focus-visible,#uxRowDetails:focus-visible{outline:3px solid #24695c;outline-offset:2px}
+.ux-tip{position:fixed;inset:auto;z-index:50;margin:0;border:1px solid #dac5cc;border-radius:15px;padding:13px 16px;background:#fffdf8;color:#493747;box-shadow:0 8px 34px #512b4933;font:500 .92rem/1.55 system-ui;text-align:left;letter-spacing:0;white-space:normal;overflow-wrap:anywhere;overflow:auto;text-transform:none}
+.ux-tip[popover]:not(:popover-open){display:none}
+.ux-tip::backdrop{background:transparent}
+details.ux-disclosure{margin:8px 0;padding:0;background:transparent;border:0;border-radius:8px;box-shadow:none;overflow:visible}
+details.ux-disclosure>summary,#ledgerPanel details.ux-disclosure>summary{
+ color:#755062;font:650 .88rem/1.4 system-ui;justify-content:flex-start;min-height:40px;
+ padding:5px 0;margin:0;background:transparent;border:0;gap:8px;cursor:pointer;border-radius:4px;
+}
+details.ux-disclosure>summary::after,#ledgerPanel details.ux-disclosure>summary::after{content:'＋';font-size:1rem;color:inherit;margin:0;border:0;transform:none;width:auto;height:auto}
+details.ux-disclosure[open]>summary::after,#ledgerPanel details.ux-disclosure[open]>summary::after{content:'－'}
+.ux-explanation{padding:4px 14px 10px;border-left:2px solid #d9bccc;color:#5d4658}
+.ux-explanation :is(p,small){font-size:.92rem;line-height:1.65;color:inherit;margin:5px 0;letter-spacing:0}
+.ux-explanation a{text-decoration:underline;text-underline-offset:3px}
+#eventScope strong{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+#eventScope .ux-hint-trigger{width:32px;height:32px}
+#eventScope .ux-state-filter{grid-column:1/-1;font-size:.82rem;color:#674956;margin:0}
+#eventScope .ux-state-filter:empty{display:none}
+#intro{margin:0;color:inherit}
+#intro .ux-hint-trigger{width:auto;border-radius:8px;padding:0 7px;font-size:.85rem;font-weight:650}
+#intro .ux-hint-trigger:before{display:none}
+#intro .ux-hint-trigger:after{content:'  盘点说明';white-space:pre}
+#quickGuide summary{padding:2px 6px}
+#history .era:not([open])>summary .ux-era-summary{display:none}
+#history .era>summary{min-height:56px}
+#journal .moment div small.ux-moment-preview{display:none}
+#journal .moment-preview-button{margin:2px 0}
+#journal.ux-show-preview .moment div small.ux-moment-preview{display:block}
+#list .nameQ{line-height:1.35}
+#list .nameQ .ux-row-status{display:block;font-weight:650;font-size:.82rem;color:#775064;margin-top:2px}
+#list .ux-row-meta{display:none}
+#list.showRowDetails .ux-row-meta{display:block}
+#list.showRowDetails .ux-row-status{display:none}
+#bulk #uxRowDetails{background:transparent;color:#765064;border-color:transparent;font-size:.86rem;font-weight:650}
+#bulk #uxRowDetails[aria-expanded=true]{background:#f1e2e8}
+#fields>h3.ux-heading{margin-top:13px;margin-bottom:6px}
+#fields>h3.ux-heading .ux-hint-trigger{width:34px;height:34px}
+#fields .ux-known-disclosure{margin-bottom:10px}
+#fields .ux-known-disclosure .ux-explanation{padding:4px 0 4px 10px}
+#fields .ux-known-disclosure .event{margin:0}
+#fields .ux-known-disclosure .price{font-size:.9rem}
+#fields .ux-disclosure>summary{min-height:36px}
+#fields label.ux-check-label{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#fields .ux-check-label .ux-hint-trigger{width:34px;height:34px}
+#charts .breakdown .ux-heading,#charts .essay .ux-heading{margin-bottom:6px}
+#charts .profile .ux-disclosure{margin-top:10px}
+#charts .essay{padding:18px}
+#charts .ux-description-open{font-size:.92rem;font-weight:650}
+#charts .ux-text-note{margin:6px 0}
+#ledgerPanel .ledgerHero p{display:none}
+#ledgerPanel .ledgerCardText small{display:none}
+#ledgerPanel .ledgerCard[open] .ledgerCardText small{display:block}
+#ledgerPanel .ledgerCard>summary{min-height:58px}
+#ledgerPanel .chargeStrip>.ux-disclosure,#ledgerPanel .chargeStrip>.ux-hint{margin:3px 0}
+#ledgerPanel .ux-explanation .receiptID{font-size:.82rem}
+#ledgerPanel .receipt .ux-disclosure{margin:2px 0}
+#ledgerPanel .receipt .ux-disclosure>summary{min-height:36px}
+#ledgerPanel .ux-disclosure .ux-explanation p{font-size:.91rem}
+#forecast .agenda .ux-disclosure{grid-column:1/-1;padding:0 12px;margin:2px 0 4px}
+#forecast .agenda .ux-disclosure>summary{all:unset;box-sizing:border-box;min-height:40px;width:100%;display:flex;gap:8px;align-items:center;cursor:pointer;color:#755062;font:650 .88rem/1.4 system-ui}
+#forecast .agenda .ux-disclosure>summary::before{content:none}
+#forecast .agenda .ux-disclosure>summary::after{content:'＋';all:unset;content:'＋';margin-left:2px;color:#755062}
+#forecast .agenda .ux-disclosure[open]>summary::after{content:'－'}
+#forecast .agenda .ux-disclosure>summary:focus-visible{outline:2px solid #716254;outline-offset:2px}
+#stage .ux-report-help{display:flex;justify-content:flex-end;margin-top:4px}
+#stage .ux-report-help .ux-hint-trigger{color:#e5d3b7}
+#stage .ux-report-help .ux-tip{color:#493747}
+#stage .ux-report-warning{color:inherit;font-size:.9rem;margin:6px 0}
+#stage .ux-report-help .ux-hint-trigger{width:auto;padding:0 8px;border-radius:10px}
+#stage .ux-report-help .ux-hint-trigger:before{display:none}
+#stage .ux-report-help .ux-hint-trigger:after{content:'  翻页与保存';white-space:pre}
+#backupHelp .ux-explanation{padding-block:6px}
+#guess .ux-heading .ux-hint-trigger{color:#793d50}
+#guess .ux-hint-trigger{font-size:.9rem}
+@media(max-width:360px){#eventScope strong{font-size:.86rem}#history .era>summary{min-height:52px}}
+.historyCover{margin:12px 0;background:linear-gradient(120deg,#f8e5e9,#fff0df 63%,#e9e5f6);border:1px solid #dbc7cd;border-radius:25px 25px 8px 25px;padding:16px 16px 11px;box-shadow:0 7px 18px #74384d13}
+section:not(.atHome)>#historyCover,.inJournal>#historyCover{display:none}
+.historyCover .historyTitle{margin:0 0 12px;align-items:center}
+.historyCover .historyTitle h2{font-size:1.7rem;letter-spacing:.04em}
+.coverYear{font:700 1.35rem/1 var(--serif);color:#a46564}
+.historyCover #progressNote{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin:5px 0;color:#6b4c58;font-size:.92rem}
+.historyCover #progressNote b{font:700 1.6rem/1.3 var(--num);color:#832b48}
+.historyCover #historyMeter{width:100%;height:7px;accent-color:#9d3b56;display:block;margin-bottom:12px}
+.historyCover>button.primary{width:100%;min-height:46px;border-radius:12px;font-size:1rem}
+.historyCover .coverMore{margin-bottom:0}
+.historyCover .choices{margin-bottom:0}
+.historyCover .choices button:first-child{background:#fffaf4;color:#745062;border-color:#d8bcc7}
+.historyShortcut{margin:0 0 6px;background:none;color:#875368;border-color:transparent;font-size:.88rem}
+#history .historyShortcut{display:none}
+#guess #cover{height:62px;min-height:62px;margin-bottom:8px}
+#guess #cover span{font-size:.93rem;line-height:1.35;outline-offset:-5px}
+#guess{padding:22px 20px 24px}
+#guess h2{font-size:1.42rem;line-height:1.45;margin:14px 0 5px}
+#guess label{margin:14px 0}
+#guess .wrap{gap:8px}
+#guess .ux-hint-trigger{display:inline-grid}
+#charts .ux-long-review .ux-explanation{padding:0;border:0}
+#charts .ux-long-review .essay{margin:5px 0 0}
+#ledgerPanel .ledgerHero h2{margin:0}
+#ledgerPanel .ledgerHero{padding-block:17px;min-height:72px}
+#migration{margin:10px 0 16px;padding:12px 16px}
+#stage .ux-report-help{align-items:center;gap:4px}

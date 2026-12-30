@@ -1,0 +1,54 @@
+/* r5: compact rotary selector, not a permanent bank of tabs */
+main nav.wheel-nav{display:flex;align-items:center;gap:6px;padding:5px 0;min-height:54px;background:#fcf6ee;isolation:isolate;overflow:hidden;touch-action:pan-y}
+main nav.wheel-nav::before{display:none}
+main nav.wheel-nav>button.wheel-current{flex:0 0 auto;min-width:104px;background:#922a41;color:#fff9f2;border:1px solid #7f3043;border-radius:24px;min-height:44px;padding:8px 12px;gap:8px;flex-direction:row;font-size:.95rem;box-shadow:inset 0 0 0 2px #fff1}
+.wheel-current .wheel-chevron{font-size:1.05rem;margin-left:1px;transition:transform .24s}
+.wheel-open .wheel-chevron{transform:rotate(180deg)}
+.wheel-track{display:flex;align-items:center;gap:5px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;overscroll-behavior-inline:contain;touch-action:pan-y}
+.wheel-track::-webkit-scrollbar{display:none}
+main nav.wheel-nav .wheel-track button{flex:0 0 auto;min-width:62px;min-height:44px;border:1px solid #dbbfc0;border-radius:22px;color:#713c4d;background:#fff8ef;flex-direction:row;gap:4px;padding:6px 8px;font-size:.9rem;scroll-snap-align:start;box-shadow:inset 0 -2px #efd7d1}
+main nav.wheel-nav .wheel-track button svg{width:16px;height:16px}
+.wheel-space{flex:1;align-self:stretch;display:flex;align-items:center;justify-content:flex-end;padding:0 5px;cursor:pointer;min-width:40px}
+.wheel-groove{height:4px;width:min(80px,100%);border-radius:4px;background:repeating-linear-gradient(90deg,#a96c7750 0 3px,transparent 3px 9px)}
+.wheel-open .wheel-space{display:none}
+.wheel-nav :focus-visible{outline:3px solid #25695b;outline-offset:-3px}
+.wheel-open .wheel-track{animation:wheelRoll .38s cubic-bezier(.18,.75,.27,1)}
+@keyframes wheelRoll{from{opacity:0;transform:translateX(-15px) scaleX(.9);transform-origin:left}to{opacity:1;transform:none}}
+#motionPref{position:relative!important;margin-left:auto!important}
+#utility #motionPref{position:relative!important}
+#settingsToggle{border:1px solid #d9b9b8;background:#fcf6ee;color:#85374c;border-radius:50%;padding:0;width:44px;height:44px;font:1.25rem/1 system-ui}
+.settings-panel{position:absolute;right:0;top:calc(100% + 5px);width:165px;display:grid;gap:4px;padding:7px;z-index:20;background:#fff9f3;border:1px solid #dfc5c5;border-radius:14px;box-shadow:0 9px 24px #6f394528}
+.settings-panel>button,#utility #quiet{border:0;background:#fff3e9;border-radius:9px;min-height:44px!important;font-size:.9rem!important;padding:8px!important;color:#65384b}
+#utility #quiet:before{content:none}
+#utility #quiet[aria-pressed=true]{box-shadow:inset 0 0 0 1px #b77b83;color:#742a40}
+#estimateSeal{display:grid;place-items:center;margin:0 auto 4px;width:46px;height:46px;border:1px solid #b46a70;border-radius:50%;color:#9d394e;font:1.4rem/1 Georgia;box-shadow:inset 0 0 0 4px #fff7ea,inset 0 0 0 5px #d5a3a3}
+#guess h2{text-align:center;font-size:clamp(1.3rem,5vw,1.65rem);font-weight:650;line-height:1.5;margin:14px 0 8px;color:#512f3a}
+#guess .fillEstimate{justify-content:center;gap:10px;width:75%;margin:12px auto 20px;color:#9d3f52}
+#guess .fillEstimate input{text-align:center;width:100%;padding:8px 5px;background:transparent;line-height:1.15;font-size:2rem}
+#guess .fillEstimate span{font:700 1.8rem var(--num)}
+#guess .wrap{display:grid;grid-template-columns:auto 1fr}
+#guess .wrap button{min-height:48px}
+#eventScope button.ux-hint-trigger{width:44px;height:44px;min-width:44px;min-height:44px;font-size:.73rem;margin:-7px 0;flex:none}
+#eventScope button.ux-hint-trigger:before{width:13px;height:13px}
+.outlookHelp{display:flex;justify-content:flex-end;padding:0 10px;border-top:1px dashed #eadbd3}
+#forecast .outlookHelp button.ux-hint-trigger{width:44px;height:44px;min-height:44px;font-size:.83rem}
+.ux-hint button.ux-hint-trigger{min-width:44px;min-height:44px}
+#intro .ux-hint-trigger:after,#stage .ux-report-help .ux-hint-trigger:after{content:none}
+.spotlight-layer{position:fixed;inset:0;z-index:2147480000;overflow:hidden;color:#402c37;touch-action:manipulation;isolation:isolate}
+.spotlight-ring{position:fixed;border-radius:16px;box-shadow:0 0 0 220vmax #1e1624ab,0 0 0 2px #f7deb5;pointer-events:none;transition:width .26s,height .26s,left .26s,top .26s}
+.spotlight-card{position:fixed;background:#fffaf2;color:#4f3542;border:1px solid #e3c4b9;border-radius:18px;padding:17px;display:grid;grid-template-columns:1fr auto;gap:7px;box-shadow:0 12px 36px #1b10274a}
+.spotlight-card h2{grid-column:1/-1;margin:0;font-size:1.12rem;font-family:var(--serif)}
+.spotlight-card p{grid-column:1/-1;margin:0;color:#614b53;font-size:.96rem;line-height:1.65}
+.spotlight-count{font-size:.82rem;color:#8e6671;align-self:center}
+.spotlight-next,.spotlight-skip{min-height:44px}
+.spotlight-skip{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;color:#fffaf0;background:#342734;border:1px solid #a2818a;padding:0 16px;border-radius:24px;font-size:.92rem}
+.spotlight-next{padding:8px 17px;border-radius:12px}
+@media(max-width:480px){main nav.wheel-nav>button.wheel-current{min-width:96px;font-size:.9rem;padding-inline:10px}main nav.wheel-nav .wheel-track button{min-width:56px;padding-inline:7px;font-size:.84rem}.wheel-track{gap:5px}}
+@media(prefers-reduced-motion:reduce){.wheel-track,.spotlight-ring,.wheel-chevron{animation:none!important;transition:none!important}}
+html.quiet .wheel-track,html.quiet .spotlight-ring,html.quiet .wheel-chevron{animation:none!important;transition:none!important}
+.ux-tip{padding-right:45px}
+.ux-tip-close{position:absolute;right:2px;top:2px;display:grid;place-items:center;width:42px;height:42px;min-height:42px;border:0;box-shadow:none;background:transparent;color:#775061;font:1.3rem/1 system-ui;padding:0}
+@media(max-width:480px){
+ main nav.wheel-nav .wheel-track button{flex-direction:column;gap:2px;min-width:44px;width:44px;min-height:44px;padding:4px 2px;font-size:.76rem;line-height:1.1}
+ main nav.wheel-nav .wheel-track button svg{width:15px;height:15px}
+}

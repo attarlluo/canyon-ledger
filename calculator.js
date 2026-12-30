@@ -55,7 +55,7 @@ function mountCalc(d,a){
  output.setAttribute('aria-live','polite');error.setAttribute('role','alert')
  let tags=el('datalist');tags.id='channelTags'
  for(let name of ['官方游戏内','Apple','微信','QQ','其他'])tags.append(new Option(name,name))
- d.append(el('p','','按每次实际支付填写。中国区 App Store 基础档位仅供核对，可改两边。未保存不记账。'),tags,list,plus,output,error,submit,cancel,el('p','','每百点成本含普通赠送，绑定点券单列。实付或到账留空表示未知，免费填 0。只记全年总额可跳过此处。'))
+ d.append(uxDetails('计算器填写说明','按每次实际支付填写。中国区 App Store 基础档位仅供核对，可改两边。未保存不记账。','每百点成本含普通赠送，绑定点券单列。实付或到账留空表示未知，免费填 0。只记全年总额可跳过此处。'),tags,list,plus,output,error,submit,cancel)
  const fmt=n=>n===null?'未知':'¥'+(n/100).toFixed(2)
  function update(){
  error.textContent=''
@@ -63,7 +63,7 @@ function mountCalc(d,a){
  let v=calculate(rows)
  output.replaceChildren()
  if(!rows.length||rows.every(r=>!r.cash&&!r.points&&!r.bound&&!r.gift)){
-   output.append(el('span','','选档位或填写实付、到账其中一项。免费填 0。'))
+   output.append(el('span','','待填写 · 预览'))
  }else{
    let periods=[...new Set(rows.map(r=>r.date.slice(0,4)))]
    output.append(el('span','',periods.length>1?'跨年预览 · 保存时按月份分年':periods[0]+' 年 · '+rows.length+' 行预览，尚未保存'))
@@ -129,6 +129,6 @@ function chargeInfo(a,y){
 function chargeStrip(a,y){
  let box=el('aside','chargeStrip'),grid=el('div','chargeGrid'),labels=chargeInfo(a,y)||['充值实付 —','普通到账 —','绑定到账 —']
  for(let s of labels){let [k,v]=s.split(' '),cell=el('div');cell.append(el('small','',k),el('b','',v));grid.append(cell)}
- box.append(grid,el('small','', '充值与皮肤分摊、点券消耗分别统计。'+(labels.some(s=>s.includes('*'))?'* 仅合计已知值。':'')+'— 表示未填。'))
+ box.append(grid,uxDetails('充值统计口径','充值与皮肤分摊、点券消耗分别统计。'+(labels.some(s=>s.includes('*'))?'* 仅合计已知值。':'')+'— 表示未填。'))
  return box
 }
