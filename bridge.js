@@ -1,7 +1,7 @@
 let snapshot=localStorage.getItem(KEY),book=snapshot?validate(JSON.parse(snapshot)):fresh()
 const year=Object.hasOwn(book.years,location.hash.slice(1))?location.hash.slice(1):'2026'
 const catalog=dictionary.concat(book.skins),names=catalog.map(s=>s.name),pos=new Map(catalog.map((s,i)=>[s.id,i]))
-const calendar=eventsFor(book,year).concat(announcements.filter(e=>e.start.startsWith(year)&&e.start<=chinaDay()&&e.skins.length).map(e=>({...e,event:e.kind==='返场'?'元旦限定返场':e.event,date:'0101'}))).sort((a,b)=>a.date.localeCompare(b.date))
+const pageDay=chinaDay(),activityIndex=activityIndexFor(book,year,pageDay),calendar=activityIndex.events
 const owned=holdings(book),annualData=book.years[year]
 function project(a){
  const convert=l=>l?.map(id=>pos.get(id))

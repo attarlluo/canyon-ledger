@@ -1,4 +1,4 @@
-const $=id=>document.getElementById(id),el=(t,c='',s='')=>{let e=document.createElement(t);e.className=c;e.textContent=s;return e},btn=(s,fn,c='')=>{let b=el('button',c,s);b.onclick=fn;return b},key=KEY+year,channels=['月度福利册','直购','神秘 / 奇幻商店','祈愿 / 抽奖','战令','兑换','礼包','赠送','其他'],scores=['性价比','颜值','手感'],owns=['付费持有','免费持有','未持有'],wants=['想买','观望 / 犹豫','不想买','等返场','等折扣'],yes=['买了超爱','买得值','喜欢但买贵了','买了还行','很少用','后悔买了','还没试够'],no=['后悔没买','幸好没买','错过已释怀','还在心动','无感'],free=['超爱','还不错','很少用','不合心意','还没试够'];
+const $=id=>document.getElementById(id),el=(t,c='',s='')=>{let e=document.createElement(t);e.className=c;e.textContent=s;return e},btn=(s,fn,c='')=>{let b=el('button',c,s);b.onclick=fn;return b},key=KEY+year,channels=['月度福利册','直购','神秘 / 奇幻商店','祈愿 / 抽奖','战令','兑换','礼包','赠送','其他'],scores=['性价比','颜值','手感'],owns=['付费持有','免费持有','未持有',pendingOwnership],wants=['想买','观望 / 犹豫','不想买','等返场','等折扣'],yes=['买了超爱','买得值','喜欢但买贵了','买了还行','很少用','后悔买了','还没试够'],no=['后悔没买','幸好没买','错过已释怀','还在心动','无感'],free=['超爱','还不错','很少用','不合心意','还没试够'];
 let db={items:{},custom:[],note:'',cash:''},filter='全部',current,tab=0;
 db=project(annualData)
 let listNames=()=>names.concat(db.custom),state=i=>db.items[i]||{},paid=x=>x.own===owns[0],active=x=>Object.keys(x).some(k=>!['skip','autoMonth','originMonth'].includes(k)&&x[k]!==''&&x[k]!=null&&x[k]!==false),rows=()=>listNames().map((name,i)=>({...state(i),i,name})).filter(r=>!r.skip&&active(state(r.i))),sum=(a,k)=>a.reduce((t,r)=>t+Math.round(Number(r[k]||0)*100),0)/100,has=(x,k)=>x[k]!=null&&x[k]!=='',avg=(a,k)=>{let f=a.filter(x=>x[k]);return f.length?(sum(f,k)/f.length).toFixed(1):'—'};
@@ -6,53 +6,66 @@ let mode=0;
 const norm=n=>n.replace(/[·\s]/g,''),tabs=['活动时间线','福利册返场','自填','奇幻商店','全部皮肤'],index=new Map();
 listNames().forEach((n,i)=>index.set(norm(n),i));
 for(let e of calendar){e.ids=e.skins.map(id=>pos.get(id));e.month=Number(e.date.slice(0,2));e.label=e.book?'月度福利册 · 限定返场':e.event;e.day=e.date.slice(0,2)+'.'+e.date.slice(2)}
-const official=new Set(calendar.filter(e=>!e.event.includes("奇幻商店")).flatMap(e=>e.ids));
+const legacyMarket=e=>e.id.startsWith('v12-')&&e.event.includes('奇幻商店')
+const official=new Set(calendar.filter(e=>!legacyMarket(e)).flatMap(e=>e.ids))
+const skinCutoff=pageDay<year+'-12-31'?pageDay:year+'-12-31'
+const canListSkin=i=>i>=names.length||catalogSkinAvailable(catalog[i].id,skinCutoff)||active(state(i))||state(i).skip||db.pinned?.includes(i)
 for(let i=0;i<=12;i++)$('series').add(new Option(i?i+' 月':'全年活动',i)); tintOptions($('series'))
 for(let s of ['已填渠道 · 全部',...channels])$('channel').add(new Option(s));
-function head(root,e){let h=el('div','event'),a=el('a','','来源 ↗');a.href=e.url;a.target='_blank';a.rel='noopener noreferrer';h.append(el('b','',e.day),el('strong','',e.label),a);if(!e.url)a.remove();if(e.id.startsWith('e-'))h.append(el('small','',[e.kind,e.channel,e.start+' 至 '+e.end,e.verified?'已核实':'待核实'].join(' · ')));root.append(h,el('div','price',e.price));if(e.note){let l=el('a','','兑换资料 ↗');l.href='https://m.sohu.com/a/1060392099_100077602';l.target='_blank';l.rel='noopener noreferrer';let n=el('div','price',e.note+' ');n.append(l);root.append(n)}}
+function head(root,e){let h=el('div','event'),a=el('a','','来源 ↗');a.href=e.url;a.target='_blank';a.rel='noopener noreferrer';h.append(el('b','',e.day),el('strong','',e.label+(e.continuation?' · 延续':'')),a);if(e.continuation)h.append(el('small','','原始开场 '+e.start));if(!e.url)a.remove();if(e.id.startsWith('e-'))h.append(el('small','',[e.kind,e.channel,e.start+' 至 '+e.end,e.verified?'已核实':'待核实'].join(' · ')));root.append(h,el('div','price',e.price));if(e.note){let l=el('a','','兑换资料 ↗');l.href='https://m.sohu.com/a/1060392099_100077602';l.target='_blank';l.rel='noopener noreferrer';let n=el('div','price',e.note+' ');n.append(l);root.append(n)}}
 function switchMode(k){focusEvent=null;if($('focusCaption'))$('focusCaption').textContent='';mode=k;$('q').value='';$('series').selectedIndex=0;$('channel').selectedIndex=0;filter='全部';render()}
-function save(){try{persist();$('saved').textContent='✓ 已保存';glide($('saved'),[{color:'#b12d43',transform:'translateY(2px)'},{color:'#735052',transform:'none'}],165)}catch{$('saved').textContent='未保存，请备份'}}
-function meta(){let a=rows(),p=a.filter(paid);$('meta').textContent='已填 '+a.length+'　付费 '+p.length+'　观望 '+a.filter(r=>r.want===wants[1]).length+'　略过 '+Object.values(db.items).filter(r=>r.skip).length}
+function save(){
+ const label=$('saved')
+ try{persist();label.textContent='✓ 已保存';label.dataset.saveState='ok';return true}
+ catch{label.textContent='未保存，请备份';label.dataset.saveState='failed';return false}
+}
+function meta(){let a=rows(),own=ownershipCounts(a);$('meta').textContent='已填 '+a.length+'　已有 '+own.total+'　付费 '+own.paid+'　略过 '+Object.values(db.items).filter(r=>r.skip).length}
 function render(){let finishMove=positions('#list details[open] .quickRow');
-meta();$('filters').replaceChildren(...['全部','已填','想买','观望','略过'].map(s=>btn(s,()=>{filter=s;render()},filter===s?'on':'')));
+meta();$('filters').replaceChildren(...['全部','已填','想买','观望',...stateFilters].map(s=>btn(s,()=>{filter=s;render()},filter===s?'on':'')));
 $('mode').replaceChildren(...tabs.map((s,i)=>btn(s,()=>switchMode(i),mode===i?'on':'')));
 flow();finishMove();monthStyle($('series'),+$('series').value);$('series').classList.toggle('selectedMonth',!!+$('series').value);$('refine').textContent=(filter!=='全部'||+$('series').value||$('channel').selectedIndex)?'已筛选':'筛选'}
-$('q').oninput=$('series').onchange=$('channel').onchange=()=>{focusEvent=null;if($('focusCaption'))$('focusCaption').textContent='';render()};
-function openRow(i,m=tab===0?entryMonths.get(i):0,shop=false){editingMonth=+state(i).originMonth||m;shopEdit=shop;undoBatch=null;current=i;$('title').textContent=listNames()[i];drawFields();$('edit').showModal();$('edit').scrollTop=0}
-function drawFields(){let mm=+state(current).month||editingMonth;monthStyle($('edit'),mm);$('edit').classList.toggle('hasMonth',!!mm);let x=db.items[current]??={},F=$('fields');F.replaceChildren();for(let e of calendar)if(e.ids.includes(current)&&!e.event.includes('奇幻商店'))head(F,e);if(prior(current))F.append(el('p','',prior(current)+' · 可只填今年评分和意愿，无需重复记购入。'));
-function choices(k,t,opts){F.append(el('h3','',t));let w=el('div','wrap');for(let o of opts)w.append(btn(o,()=>{x[k]=x[k]===o?'':o;if(active(x)&&editingMonth&&!x.originMonth)x.originMonth=editingMonth;if(k==='own'){autoMonth(x,editingMonth);delete x.pick;x.feel='';if(!paid(x)){delete x.heart;delete x.month;delete x.autoMonth;delete x.regret;x.p=x.m='';delete x['性价比']}if(x.own!==owns[0]&&x.own!==owns[1])x.fav=false}let pos=$('edit').scrollTop;save();drawFields();$('edit').scrollTop=pos;let group=[...F.querySelectorAll('[data-option]')].find(g=>g.dataset.option===k);let item=group?.children[opts.indexOf(o)];if(item){item.focus({preventScroll:true});glide(item,[{transform:'scale(.9)'},{transform:'scale(1)'}],150)}},x[k]===o?'on':''));w.dataset.option=k
+$('q').oninput=$('channel').onchange=render;
+$('series').onchange=()=>{focusEvent=null;if($('focusCaption'))$('focusCaption').textContent='';render()};
+function openRow(i,m=tab===0?entryMonths.get(i):0,shop=false){editingMonth=+state(i).originMonth||m;shopEdit=shop;undoBatch=null;current=i;$('title').textContent=listNames()[i];drawFields();$('edit').showModal();$('edit').scrollTop=0
+ if(state(i).own===pendingOwnership)$('fields').querySelector('[data-option="own"] button')?.focus({preventScroll:true})
+}
+function drawFields(){let mm=+state(current).month||editingMonth;monthStyle($('edit'),mm);$('edit').classList.toggle('hasMonth',!!mm);let x=db.items[current]??={},F=$('fields');F.replaceChildren();
+const finishLabel=x.own===pendingOwnership?'保存待补充':'完成';$('done').textContent=finishLabel;for(let e of activityIndex.bySkin.get(catalog[current]?.id)||[])if(!legacyMarket(e))head(F,e);if(prior(current))F.append(el('p','',prior(current)+' · 可只填今年评分和意愿，无需重复记购入。'));
+function choices(k,t,opts){F.append(el('h3','',t));let w=el('div','wrap');for(let o of opts)w.append(btn(o,()=>{let value=x[k]===o?'':o;if(k==='own'&&paid(x)&&value!==owns[0]&&(has(x,'m')||has(x,'p'))&&!confirm('更改持有分类会清除这款已填的现金分摊和点券。继续吗？'))return;x[k]=value;if(active(x)&&editingMonth&&!x.originMonth)x.originMonth=editingMonth;if(k==='own'){autoMonth(x,editingMonth);delete x.pick;x.feel='';if(!paid(x)){delete x.heart;delete x.month;delete x.autoMonth;delete x.regret;x.p=x.m='';delete x['性价比']}if(!held(x))x.fav=false}let pos=$('edit').scrollTop;save();drawFields();$('edit').scrollTop=pos;let group=[...F.querySelectorAll('[data-option]')].find(g=>g.dataset.option===k);let item=group?.children[opts.indexOf(o)];if(item){item.focus({preventScroll:true});glide(item,[{transform:'scale(.9)'},{transform:'scale(1)'}],150)}},x[k]===o?'on':''));w.dataset.option=k
 if(typeof opts[0]==='number')w.classList.add('ratings')
 for(let [i,b] of [...w.children].entries()){toneButton(b,k,opts[i]);b.setAttribute('aria-pressed',String(x[k]===opts[i]));if(w.classList.contains('ratings')&&+x[k]>i)b.classList.add('filled')}
 F.append(w)}
 function tick(k,label){let l=el('label'),v=el('input');v.type='checkbox';v.checked=!!x[k];l.append(v,label);v.onchange=()=>{x[k]=v.checked;if(k==='fav'&&x[k])for(let y of Object.values(db.items))if(y!==x)y.fav=false;save()};F.append(l)}
-tick('skip','略过本款，保留记录但不统计');choices('own','今年新获得 · 往年已有可留空',owns);choices('want','购买意愿 · 可回填入手前的想法',wants);
-if(x.own)choices('feel',x.own===owns[2]?'未持有感受':'持有感受',paid(x)?yes:x.own===owns[1]?free:no);
-if(x.own&&x.own!==owns[2])tick('fav','我的年度最爱（单选）');
+tick('skip','略过本款，保留记录但不统计');choices('own','今年持有情况',owns);
+if(x.own===pendingOwnership)F.append(el('p','','已有，获取方式待分类。记得时可选付费或免费，忘了可以保留待分类。'));choices('want','购买意愿 · 可回填入手前的想法',wants);
+if(x.own)choices('feel',x.own===owns[2]?'未持有感受':'持有感受',paid(x)?yes:held(x)?free:no);
+if(held(x))tick('fav','我的年度最爱（单选）');
 if(paid(x)){choices('heart','心动值 · 现在有多喜欢？',[1,2,3,4,5]);let month=el('select');month.add(new Option('购买月份 · 未知',''));for(let j=1;j<=12;j++)month.add(new Option(j+' 月',j));tintOptions(month);month.value=x.month||'';month.onchange=()=>{x.month=month.value;delete x.autoMonth;save();drawFields()};F.append(el('h3','',x.autoMonth?'归档月 · 按活动开场月预填，可改':'实际购买月份'),month)}
-if(paid(x))choices('regret','后悔程度 · 可选',['不后悔','有一点','挺后悔','非常后悔']);if(paid(x)){let grid=el('div','grid');for(let [k,t]of [['p','点券'],['m','实付分摊 / 元']]){let l=el('label','',t),input=el('input');input.type='number';input.min=0;input.step=k==='p'?1:.01;input.inputMode=k==='p'?'numeric':'decimal';input.disabled=linked(current);input.placeholder=input.disabled?'已关联独立流水':'选填';input.value=x[k]??'';input.oninput=()=>{x[k]=input.validity.valid?input.value:'';save()};input.onblur=()=>input.value=x[k]??'';l.append(input);grid.append(l)}F.append(grid,el('p','','整池或礼包费用只记一次。未填写不按零元算。'))}
+if(paid(x))choices('regret','后悔程度 · 可选',['不后悔','有一点','挺后悔','非常后悔']);if(paid(x)){let grid=el('div','grid');for(let [k,t]of [['p','点券'],['m','实付分摊 / 元']]){let l=el('label','',t),input=el('input');input.type='number';input.min=0;input.step=k==='p'?1:.01;input.inputMode=k==='p'?'numeric':'decimal';input.disabled=linked(current);input.placeholder=input.disabled?'已关联独立流水':'选填';input.value=x[k]??'';input.oninput=()=>{x[k]=input.validity.valid?input.value:'';save()};input.onblur=()=>input.value=x[k]??'';l.append(input);grid.append(l)}F.append(grid,el('p','','点券填游戏内消耗，实付分摊填现金。记不清可以留空。整池或礼包费用只记一次。'))}
 choices('how','获取渠道 · 可选',channels);
 F.append(el('p','','1 分最低，5 分最高。不了解可留空，再点一次取消。'));for(let k of scores)if(k!=='性价比'||paid(x)||x.own===owns[2])choices(k,k+(k==='性价比'&&!paid(x)?'（预期，不计入实购平均）':''),[1,2,3,4,5]);
-F.append(el('h3'),btn('完成',()=>$('edit').close(),'primary'))}
-$('edit').onclose=()=>{let old=[...document.querySelectorAll('#list details[open]')].map(d=>d.querySelector('span').textContent),y=scrollY;save();render();if(tab===1)analyze();scrollTo(0,y)};
+F.append(el('h3'),btn(finishLabel,()=>$('edit').close(),'primary'))}
+$('edit').onclose=()=>{let old=[...document.querySelectorAll('#list details[open]')].map(d=>d.querySelector('span').textContent),y=scrollY;save();render();if(tab===1)analyze();scrollTo(0,y);$('list').querySelector('[data-track="'+current+'"] .nameQ')?.focus({preventScroll:true})};
 $('done').onclick=()=>$('edit').close();
 function addSkin(n){
 let i=listNames().findIndex(x=>norm(x)===norm(n))
+if(i>=0&&!canListSkin(i)){notice('这款皮肤尚未进入可填写清单，请等已核实活动开场。');return}
 if(i<0){db.custom.push(n.slice(0,50));i=listNames().length-1}
 if(storeMonth){
-let x=state(i)
-if(active(x)||x.skip){
-if(x.skip||x.own&&!paid(x)||x.month&&+x.month!==storeMonth||x.how&&x.how!==channels[2]){alert('已有其他月份、渠道或状态。将打开原记录，请手动调整。');$('picker').close();openRow(i,0);return}
-}
-x.own=owns[0];x.how=channels[2];x.originMonth=storeMonth
-if(!x.month)delete x.month
-db.items[i]=autoMonth(x,storeMonth);save();$('picker').close();openRow(i,storeMonth,true);return
+ const x=state(i)
+ if(!active(x)&&!x.skip){
+  db.items[i]={own:pendingOwnership,originMonth:storeMonth}
+  save()
+ }
+ $('picker').close();openRow(i,storeMonth,true);return
 }
 if(!official.has(i))db.pinned=[...new Set([...(db.pinned||[]),i])]
-$('picker').close();switchMode(official.has(i)?calendar.find(e=>e.ids.includes(i)).book?1:0:2);save();openRow(i)
+$('picker').close();switchMode(official.has(i)?activityIndex.bySkin.get(catalog[i]?.id).find(e=>!legacyMarket(e)).book?1:0:2);save();openRow(i)
 }
 $('new').onclick=()=>{storeMonth=0;
 let D=$('picker'),q=el('input'),h=el('select'),area=el('div','wrap'),raw=el('input'),map=new Map
 for(let [i,n] of listNames().entries()){
+if(!canListSkin(i))continue
 let hero=n.split(/[ ·]/)[0]
 if(!map.has(hero))map.set(hero,new Map)
 map.get(hero).set(norm(n),[n,i])
@@ -73,6 +86,7 @@ D.showModal();D.scrollTop=0
 for(let k of ['note','cash']){$(k).value=db[k];$(k).oninput=()=>{db[k]=$(k).validity.valid?$(k).value:'';save()}}
 function analyze(){let a=rows(),p=a.filter(paid),m=p.filter(x=>has(x,'m')),z=p.filter(x=>has(x,'p')),C=$('charts'),stats=el('div','stats');C.replaceChildren(stats);
 for(let [l,v] of [['付费款数',p.length],['实付分摊',m.length?'¥'+sum(m,'m'):'—'],['消耗点券',z.length?sum(z,'p'):'—']]){let d=el('div');d.append(el('small','',l),el('b','',v));stats.append(d)}
+const own=ownershipCounts(a);C.append(el('p','','已有 '+own.total+' 款 · '+ownershipLine(own)));
 C.append(el('p','','已填实付 '+m.length+' 款，点券 '+z.length+' 款。未填金额不参与合计。'));
 let cardGuess=el('article','prediction')
 C.append(cardGuess)
@@ -113,16 +127,16 @@ dist('未持有的感受',a.filter(x=>x.own===owns[2]),'feel');dist('购买意�
 let waste=p.filter(x=>['后悔买了','很少用'].includes(x.feel)&&has(x,'m'));if(waste.length)C.append(el('p','','很少用或后悔买的记录中，已填金额的 '+waste.length+' 款合计 ¥'+sum(waste,'m')+'。'));C.append(btn('生成分享卡 →',()=>jump(2),'primary'));plotMotion()}
 function jump(i){let entering=tab!==4;stopFilm();flushPlots();tab=i;navState(i);document.querySelectorAll('main>section').forEach((s,j)=>s.hidden=i!==j);document.body.classList.toggle("cinema",i===4);if(i===4){if(entering){conversion=null;reportVisible=false};gala(scene)};if(i===1){analyze();refreshLedger(true)}if(i===5)refreshLedger();if(i===2){$('log').hidden=true;showBoards()}scrollTo(0,0)}
 buildNav();$('go').onclick=()=>jump(1);
-$('txt').onclick=()=>{let a=rows();$('log').value=[year+' 王者皮肤账本',...a.map(x=>[x.name,x.own,x.want,x.feel,x.how,...scores.map(k=>x[k]?k+x[k]:''),x.fav?'★':'',...($('hide').checked?[]:[has(x,'p')?x.p+'点券':'',has(x,'m')?'¥'+x.m:''])].filter(Boolean).join(' / ')),'个人备注：'+db.note].join('\n');$('log').hidden=false;$('log').select()};
+$('txt').onclick=()=>{let a=rows();$('log').value=[year+' 王者皮肤账本',...a.map(x=>[x.name,x.own,x.want,x.feel,x.how,...scores.map(k=>x[k]?k+x[k]:''),x.fav?'★':'',...($('hide').checked||!paid(x)?[]:[has(x,'p')?x.p+'点券':'',has(x,'m')?'¥'+x.m:''])].filter(Boolean).join(' / ')),'个人备注：'+db.note].join('\n');$('log').hidden=false;$('log').select()};
 
 
 $('link').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('alert').textContent='链接已复制，粘贴至浏览器打开。'}catch{prompt('复制链接',location.href)}};
 $('refine').onclick=()=>{let d=$('drawer');d.hidden=!d.hidden;$('refine').setAttribute('aria-expanded',String(!d.hidden));if(!d.hidden)glide(d,[{opacity:0,transform:'translateY(-5px)'},{opacity:1,transform:'none'}])}
 render();
-function keepPlace(){try{sessionStorage.setItem(key+'place',JSON.stringify({y:scrollY,journalMonth:document.querySelector(".inJournal .journalMonths [aria-pressed=true]")?.textContent,deep,tab,filter,mode,q:$('q').value,series:$('series').selectedIndex,channel:$('channel').selectedIndex,drawer:!$('drawer').hidden,open:[...document.querySelectorAll('#list details[open]')].map(d=>d.querySelector('span').textContent),editing:$('edit').open?current:null}))}catch{}}
+function keepPlace(){try{sessionStorage.setItem(key+'place',JSON.stringify({y:scrollY,activity:activityPlace(),journalMonth:document.querySelector(".inJournal .journalMonths [aria-pressed=true]")?.textContent,deep,tab,filter,mode,q:$('q').value,series:$('series').selectedIndex,channel:$('channel').selectedIndex,drawer:!$('drawer').hidden,open:[...document.querySelectorAll('#list details[open]')].map(d=>d.querySelector('span').textContent),editing:$('edit').open?current:null}))}catch{}}
 window.addEventListener('pagehide',keepPlace);document.addEventListener('visibilitychange',()=>{if(document.hidden)keepPlace()})
 function restorePlace(){
-try{let pos=JSON.parse(sessionStorage.getItem(key+'place'));if(pos){$('drawer').hidden=!pos.drawer;$('refine').setAttribute('aria-expanded',String(!!pos.drawer));deep=!!pos.deep;mode=pos.mode||0;filter=pos.filter;$('q').value=pos.q;$('series').selectedIndex=pos.series;$('channel').selectedIndex=pos.channel;render();for(let d of document.querySelectorAll('#list details')){d.open=pos.open.includes(d.querySelector('span').textContent);if(d.open){d.ontoggle?.();d.dispatchEvent(new Event('toggle'))}}jump(pos.tab);if(pos.tab===0&&pos.journalMonth)restoreJournal(pos.journalMonth);scrollTo(0,pos.y);if(pos.editing!=null&&listNames()[pos.editing])openRow(pos.editing)}}catch{}
+try{let pos=JSON.parse(sessionStorage.getItem(key+'place'));if(pos){$('drawer').hidden=!pos.drawer;$('refine').setAttribute('aria-expanded',String(!!pos.drawer));deep=!!pos.deep;mode=pos.mode||0;filter=pos.filter;$('q').value=pos.q;$('series').selectedIndex=pos.series;$('channel').selectedIndex=pos.channel;restoreActivityPlace(pos.activity);render();for(let d of document.querySelectorAll('#list details')){d.open=pos.open.includes(d.querySelector('span').textContent);if(d.open){d.ontoggle?.();d.dispatchEvent(new Event('toggle'))}}jump(pos.tab);if(pos.tab===0&&!focusEvent&&pos.journalMonth)restoreJournal(pos.journalMonth);scrollTo(0,pos.y);if(pos.editing!=null&&listNames()[pos.editing])openRow(pos.editing)}}catch{}
 }
 function askGuess(first){
 $('amount').value=db.estimate??''

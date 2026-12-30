@@ -49,6 +49,7 @@ function refreshLedger(catalogOnly=false){
   const coll=new Intl.Collator('zh-u-co-pinyin'),groups=new Map(),links=new Map(),wrap=el('div','skinLinker'),picker=el('div','linkPicker'),box=el('div','linkedSkins')
   let heading=el('div','linkHeading');heading.append(el('b','','关联皮肤'),el('small','','可多选，不重复记账'));wrap.append(heading,picker,box)
   for(const s of dictionary.concat(book.skins)){
+    if(split&&pos.has(s.id)&&!canListSkin(pos.get(s.id)))continue
     const i=s.name.indexOf(' · '),hero=i<0?'自填':s.name.slice(0,i),skin=i<0?s.name:s.name.slice(i+3)
     if(!groups.has(hero))groups.set(hero,[])
     groups.get(hero).push({id:s.id,skin,name:s.name})
@@ -112,7 +113,8 @@ function refreshLedger(catalogOnly=false){
  for(let [id,y] of holdings(book))d.append(el('p','',y+' · '+byId.get(id)))
  d=detail('登记活动 · 首发 / 返场')
  let title=field(d,'活动名称'),kind=choose(d,'性质',['返场','首发']),start=field(d,'开始',year+'-01-01','date'),end=field(d,'结束（可跨年）',year+'-01-01','date'),channel=field(d,'渠道'),price=field(d,'官方价格说明'),url=field(d,'来源网址'),verified=choose(d,'状态',['待核实','已核实']),skins=linkList(d,false)
- d.append(btn('保存活动',()=>transact(b=>{check(title.value.trim()&&start.value.startsWith(year)&&(verified.value!=='已核实'||url.value));b.events.push({id:'e-'+crypto.randomUUID(),event:title.value,kind:kind.value,start:start.value,end:end.value,channel:channel.value,price:price.value,url:url.value,verified:verified.value==='已核实',skins:[...skins.keys()]})})))
+ d.append(el('p','','待核实活动保存在备份内。只有标为已核实、提供 HTTPS 来源且已开场的活动会进入盘点。'))
+ d.append(btn('保存活动',()=>transact(b=>{check(title.value.trim()&&start.value.startsWith(year)&&(verified.value!=='已核实'||httpsSource(url.value)));b.events.push({id:'e-'+crypto.randomUUID(),event:title.value,kind:kind.value,start:start.value,end:end.value,channel:channel.value,price:price.value,url:url.value,verified:verified.value==='已核实',skins:[...skins.keys()]})})))
 }
 ;(()=>{
  let y=$('years')

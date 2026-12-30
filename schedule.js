@@ -1,25 +1,16 @@
 // Append only. Never reorder the v12 snapshot or infer identity from a skin title alone.
 const officialNews='https://www.taptap.cn/moment/886382893016811271?group_id=128'
-const officialBrief='https://www.taptap.cn/moment/886683496091747740?group_id=128'
-const additions=[
- ['k-zhaojun-mjn','王昭君 · 梦江南'],['k-yao-sdc','瑶 · 霜冬藏'],
- ['k-sunce-cwg','孙策 · 乘龙·淬吴钩'],['k-yunying-hgsq','云缨 · 鹤归松栖'],['k-lan-jzt','澜 · 愿照·九州拓']
-].map(([id,name])=>({id,name,aliases:[],source:'official'}))
-const chinaDay=()=>new Date(Date.now()+28800000).toISOString().slice(0,10)
-const announcements=[
- ['s46-mjn','王昭君 · 梦江南','首发',['k-zhaojun-mjn']],
- ['s46-sdc','瑶 · 霜冬藏','首发',['k-yao-sdc'],officialBrief],
- ['s46-store','奇幻商店','返场',['k-sunce-cwg','k-yunying-hgsq','k-lan-jzt']],
- ['s46-ip','喜羊羊、美羊羊登场','联动预告',[],officialBrief],
- ['s46-pass','喜灰联动战令','战令',[],officialBrief,'2026-12-29']
-].map(([id,event,kind,skins,url=officialNews,start='2027-01-01'])=>({id,event,kind,skins,start,end:null,url,announced:url===officialBrief?'2026-12-28':'2026-12-27',verified:true,price:'',channel:event,status:skins.length?'已定档':'预告'}))
-const dictionary=V12.catalog.concat(additions)
 function forecast(){
  let root=$('forecast')
  if(year==='2026'){
  root.append(btn('2027 前瞻 ↗',()=>{sessionStorage.removeItem(KEY+'2027place');sessionStorage.setItem('openNews','yes');goYear('2027')}))
  }
- if(year!=='2027')return
+ const today=chinaDay()
+ const outlook=publicCatalog.announcements.filter(e=>intersectsYear(e,year)||String(e.previewYear)===year)
+ for(const e of publicCatalog.updates){
+   if(intersectsYear(e,year)&&e.start>today)outlook.push(e)
+ }
+ if(!outlook.length)return
  const css=el('style','',`
 #forecast details.agenda{background:#fffdf8;border:0;padding:0;overflow:hidden;border-radius:22px 22px 12px 12px;box-shadow:0 5px 22px #54223f0d,inset 0 0 0 1px #eadfd7}
 #forecast .agenda summary{position:relative;isolation:isolate;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:18px 20px;list-style:none;background:linear-gradient(118deg,#77273f,#873c59 52%,#59537c);color:#fff8eb;border:0}
@@ -49,17 +40,20 @@ function forecast(){
 `)
  const d=el('details','agenda'),head=el('summary'),title=el('div')
  d.open=true;sessionStorage.removeItem('openNews')
- title.append(el('small','','2027   /   S46'),el('b','','元旦活动前瞻'))
+ title.append(el('small','',year+(year==='2027'?'   /   S46':'')),el('b','',year==='2027'?'元旦活动前瞻':'活动前瞻'))
  head.append(title);d.append(head)
- for(const start of [...new Set(announcements.map(e=>e.start))].sort().reverse()){
-   const group=el('div','dates'),items=announcements.filter(e=>e.start===start)
-   const carry=start<'2027',h=el('h3','',start.slice(5).replace('-','.'))
-   h.append(el('small','',carry?'2026 年起':start<=chinaDay()?'元旦档期':'元旦档期'))
+ for(const start of [...new Set(outlook.map(e=>e.start||''))].sort().reverse()){
+   const group=el('div','dates'),items=outlook.filter(e=>(e.start||'')===start)
+   const earlier=start&&start.slice(0,4)<year
+   const h=el('h3','',start?start.slice(5).replace('-','.'):'日期待定')
+   if(earlier)h.append(el('small','',start.slice(0,4)+' 年起'))
    group.append(h)
    for(const e of items){
-     const row=el('article',carry?'carry':e.status==='预告'?'preview':'confirmed'),body=el('div')
-     const tag=carry?'跨年延续':e.status==='预告'?'预告':'官宣定档'
-     body.append(el('small','',tag+'  ·  '+e.kind.replace('预告','')),el('b','',e.event))
+     const carry=earlier&&intersectsYear(e,year)
+     const ready=e.verified&&e.start&&e.skins.length
+     const row=el('article',carry?'carry':ready?'confirmed':'preview'),body=el('div')
+     const tag=!e.verified?'待核实':carry?'跨年延续':!ready?'预告':e.start>today?'官宣定档 · 未开始':'已开始'
+     body.append(el('small','',[tag,e.kind.replace('预告','')].filter(Boolean).join('  ·  ')),el('b','',e.event))
      const link=el('a','',e.announced.slice(5).replace('-','.')+' 公告 ↗')
      link.href=e.url;link.target='_blank';link.rel='noopener noreferrer'
      link.setAttribute('aria-label',e.event+' '+e.announced+' 官方公告')
@@ -69,6 +63,6 @@ function forecast(){
    }
    d.append(group)
  }
- d.append(el('footer','','未填不计入统计，前瞻不影响 2026 年报。消费按实际月份归档，价格与结束日待核。'))
+ d.append(el('footer','','已核实且开场的活动进入对应年度清单。消费按实际月份归档，未确认的价格与结束日暂留空。'))
  root.append(css,d)
 }

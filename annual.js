@@ -11,7 +11,7 @@ if(side)hero.append(el('div','badge26','隐藏属性  ✦  '+side.label))
 wrap.append(hero);C.prepend(wrap)
 if(!all.length)return
 if(!p.length){
-let base=all.filter(x=>x.own)
+let base=all.filter(x=>x.own&&x.own!==pendingOwnership)
 axes=[['免费获得',ratio(base,x=>x.own===owns[1])],['未持有',ratio(base,x=>x.own===owns[2])],['想买',ratio(all.filter(x=>x.want),x=>x.want===wants[0])],['仍心动',ratio(all.filter(x=>x.feel),x=>x.feel==='还在心动')],...['颜值','手感'].map(k=>[k+'高分',ratio(all.filter(x=>x[k]),x=>x[k]>=4)])]
 }
 let chart=el('article','breakdown'),c=el('canvas');c.width=900;c.height=690;c.style.cssText='width:100%;display:block;max-width:510px;margin:auto'
@@ -30,7 +30,7 @@ else say('你留下了 '+all.length+' 条记录。再补上购买意愿、渠道
 if(side)say('另一面也藏不住。'+side.proof+'。'+side.line)
 let [u,v]=compareIntent(p)
 if(u.n&&v.n)say('原本想买的 '+u.n+' 笔里，'+u.g+' 笔被你评为超爱或买得值。曾经观望的 '+v.n+' 笔里，这个数字是 '+v.g+'。'+(u.g/u.n-v.g/v.n>.2?'下次纠结，先听听那个没点支付的自己。':v.g/v.n-u.g/u.n>.2?'看来犹豫的那段时间也没白花。':'这两组的喜欢比例挺接近。'))
-let owned=all.filter(x=>owns.slice(0,2).includes(x.own)),fav=owned.find(x=>x.fav)||owned.find(x=>['买了超爱','超爱'].includes(x.feel)),miss=all.find(x=>x.feel==='后悔没买'),unused=owned.filter(x=>x.feel==='很少用')
+let owned=all.filter(held),fav=owned.find(x=>x.fav)||owned.find(x=>['买了超爱','超爱'].includes(x.feel)),miss=all.find(x=>x.feel==='后悔没买'),unused=owned.filter(x=>x.feel==='很少用')
 if(fav&&fav!==main.sample)say('如果今年只留一张皮肤海报，我会提名「'+fav.name+'」。你亲手给它盖了「'+(fav.fav?'年度最爱':fav.feel)+'」的章。')
 if(miss)say('今年的意难平留给「'+miss.name+'」。如果它明天回来，你想补的是这款皮肤，还是当初错过的那一次？')
 else if(unused.length&&main.label!=='衣柜策展人')say('还有 '+unused.length+' 款被标了很少用。下次想换新衣，先问问「'+unused[0].name+'」上回出场是哪一天。')
@@ -44,7 +44,7 @@ function ranking(){
 let groups=tiers.map(()=>[]),wish=[]
 for(let x of rows()){
 if(/英雄本体/.test(x.name))continue
-if(!owns.slice(0,2).includes(x.own)){
+if(!held(x)){
 let priority=['后悔没买','还在心动'].indexOf(x.feel)
 if(priority>=0||(!x.feel&&[wants[0],wants[3],wants[4]].includes(x.want)))wish.push({...x,pref:priority<0?2:priority})
 continue}
@@ -130,7 +130,7 @@ if(i<list.length-1)box(256,yy+16,720,1,'#dedcd4')
 text(tier?'个人体验排序    /    每档最多五款':'年度私选    /    仅代表个人偏好',60,1395,28,pine);text('✦',998,1396,40,gold26)
 }
 function persona26(all){
-const p=all.filter(paid),owned=all.filter(x=>owns.slice(0,2).includes(x.own)),un=all.filter(x=>x.own===owns[2]),pool=[]
+const p=all.filter(paid),owned=all.filter(held),un=all.filter(x=>x.own===owns[2]),pool=[]
 function add(group,label,line,base,test,weight=1,min=.3,desc=label){
 let hits=base.filter(test),n=hits.length
 if(!n||n/base.length<min)return
@@ -149,7 +149,7 @@ for(let [key,l,s] of [['颜值','颜值收藏家','选皮肤这件事，眼睛�
 add('审美',l,s,owned.filter(x=>x[key]),x=>x[key]>=4,.68,.6,'已评分持有款中，'+key+'至少四分')
 ;[['很少用','衣柜策展人','衣柜的更新速度，远远领先于排位出场表。'],['后悔买了','退款键考古学家','如果商城有时光机，你已经知道第一站去哪儿了。'],['喜欢但买贵了','心动与心痛双修','喜欢是真的，付款时想闭眼也是真的。'],['买了还行','还行文学主编','一场盛大的购买仪式，换来一句淡淡的“还行”。']].forEach(([f,l,s])=>add('感受',l,s,emotion,x=>x.feel===f,1.1,.3,'已评价付费款中，'+f))
 add('感受','买完还想夸','付款前的你，收到了付款后的你发来的感谢信。',emotion,x=>yes.slice(0,2).includes(x.feel),.9,.55,'已评价付费款中，超爱或买得值')
-add('持有','零元穿搭师','衣柜照样换季，付款记录可以休息。',owned,x=>x.own===owns[1],1,.6,'已持有中，免费获得')
+add('持有','零元穿搭师','衣柜照样换季，付款记录可以休息。',owned.filter(x=>x.own!==pendingOwnership),x=>x.own===owns[1],1,.6,'已分类持有中，免费获得')
 add('未入手','愿望单钉子户','购物车关了，心里的那个页面还开着。',all,x=>x.own===owns[2]&&['还在心动','后悔没买'].includes(x.feel)||!x.own&&[wants[0],wants[3],wants[4]].includes(x.want),.95,.35,'全部记录中，仍心动、遗憾或仅标想入手')
 add('未入手','冷静期赢家','当时忍住的那几秒，后来越想越满意。',un.filter(x=>x.feel),x=>x.feel==='幸好没买',.9,.5,'已评价未持有款中，幸好没买')
 add('感受','时光机预约户','要是能回到付款前，你已经有了明确的行程。',p.filter(x=>x.regret),x=>['挺后悔','非常后悔'].includes(x.regret),1.1,.5,'已填后悔程度中，挺后悔或非常后悔')

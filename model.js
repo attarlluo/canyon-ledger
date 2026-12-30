@@ -6,6 +6,19 @@ const obj=v=>v&&typeof v==='object'&&!Array.isArray(v),str=v=>typeof v==='string
 const cents=v=>known(v)?Math.round(Number(v)*100):null
 function amount(v,signed=false){if(known(v))check((str(v)||typeof v==='number')&&/^-?\d+(\.\d+)?$/.test(v)&&Math.abs(+v)<1e9&&(signed||+v>=0))}
 const types=['充值','直接支付','点券消费','赠送','返还','调整']
+const pendingOwnership='已持有（待分类）'
+const held=x=>['付费持有','免费持有',pendingOwnership].includes(x.own)
+function ownershipCounts(items){
+ let paid=0,free=0,pending=0
+ for(const x of items){
+  if(x.skip)continue
+  if(x.own==='付费持有')paid++
+  if(x.own==='免费持有')free++
+  if(x.own===pendingOwnership)pending++
+ }
+ return {paid,free,pending,total:paid+free+pending}
+}
+const ownershipLine=({paid,free,pending})=>'付费 '+paid+' 款 · 免费 '+free+' 款 · 待分类 '+pending+' 款'
 function validate(b){
  check(b.version===1&&b.format==='yearbook'&&obj(b.years)&&b.years[2026]&&b.years[2027]&&Array.isArray(b.skins)&&Array.isArray(b.events)&&Array.isArray(b.archives)&&b.archives.every(str))
  const ids=new Set(dictionary.map(s=>s.id)),seen=new Set()
@@ -55,7 +68,7 @@ function migrate(v,b){
  }
  function resolve(i,path){let id=/^(0|[1-9]\d*)$/.test(i)?ref[i]:null;if(!id)a.pending.push({path,index:i,raw:v.items[i]});return id}
  for(let [i,x] of Object.entries(v.items)){check(obj(x));let id=resolve(i,'items');if(id)a.items[id]=x}
- a.legacyLinks=Object.fromEntries(Object.entries(a.items).map(([id,x])=>[id,provenance(id,x,2026,b).filter(k=>k.startsWith('v12-'))]))
+ a.legacyLinks=Object.fromEntries(Object.entries(a.items).map(([id,x])=>[id,V12.events.filter(e=>e.skins.includes(id)&&(!+x.originMonth||+e.date.slice(0,2)===+x.originMonth)).map(e=>e.id)]))
  let convert=l=>l?.map(i=>resolve(i,'排序')).filter(Boolean)
  a.pinned=convert(v.pinned);a.boards=v.boards?.map(convert)
  b.years[2026]=a
@@ -74,7 +87,7 @@ function importing(current,raw){
 }
 function holdings(b){
  let h=new Map()
- for(let [y,a] of Object.entries(b.years))for(let [id,x] of Object.entries(a.items))if(['付费持有','免费持有'].includes(x.own)&&!h.has(id))h.set(id,y)
+ for(let [y,a] of Object.entries(b.years))for(let [id,x] of Object.entries(a.items))if(held(x)&&!h.has(id))h.set(id,y)
  return h
 }
 function ledger(a,y){
@@ -101,10 +114,18 @@ function summary(b,y){
  }
  return {...result,balance,closing:cents(a.closing)}
 }
-function eventsFor(b,y){return V12.events.concat(b.events).filter(e=>e.start.slice(0,4)<=y&&(e.end||e.start).slice(0,4)>=y).map(e=>({...e,date:e.start.slice(0,4)<y?'0101':e.start.slice(5).replace('-','')}))}
-
+const activityIndexCache = new WeakMap()
+function activityIndexFor(b,y,today=chinaDay()){
+ y=String(y)
+ const cached=activityIndexCache.get(b)
+ if(cached?.year===y&&cached.today===today)return cached.index
+ const index=buildActivityIndex(b,y,today)
+ activityIndexCache.set(b,{year:y,today,index})
+ return index
+}
 function provenance(id,x,y,b){
- let events=eventsFor(b,String(y)).filter(e=>e.skins.includes(id))
- let month=+x.originMonth
+ const events=activityIndexFor(b,y).bySkin.get(id)||[]
+ const month=+x.originMonth
  return events.filter(e=>!month||+e.date.slice(0,2)===month).map(e=>e.id)
 }
+

@@ -4,7 +4,7 @@ function theme(t){
 return /犹豫|心痛|真香/.test(t)?['#712d59','#ffb56b','心']:/手感|指尖/.test(t)?['#19375b','#dae6f0','触']:/折扣|福利|性价比/.test(t)?['#07564a','#ffda87','券']:/原画|颜值|衣柜|收藏/.test(t)?['#533c71','#ffd4e3','赏']:/祈愿|愿望/.test(t)?['#29366c','#fee295','愿']:/后悔|退款|时光/.test(t)?['#782f38','#ffdcac','忆']:['#932f42','#f9ceb0','奖']
 }
 function awards(){
-let a=rows().filter(x=>!nIsHero(x.name)),p=a.filter(paid),o=a.filter(x=>owns.slice(0,2).includes(x.own)),rank=x=>['不后悔','有一点','挺后悔','非常后悔'].indexOf(x.regret)
+let a=rows().filter(x=>!nIsHero(x.name)),p=a.filter(paid),o=a.filter(held),rank=x=>['不后悔','有一点','挺后悔','非常后悔'].indexOf(x.regret)
 return [o.find(x=>x.fav)||o.find(x=>['买了超爱','超爱'].includes(x.feel)),p.filter(x=>x.性价比>=4||x.feel==='买得值'&&!x.性价比).sort((x,y)=>(y.性价比||0)-(x.性价比||0)||Number(y.feel===yes[1])-Number(x.feel===yes[1]))[0],p.filter(x=>rank(x)>=2||!x.regret&&x.feel==='后悔买了').sort((x,y)=>rank(y)-rank(x))[0],a.find(x=>x.feel==='后悔没买')]
 }
 let reportVisible=false
@@ -35,9 +35,10 @@ if(i===0){
 const r=summary(book,year),info=chargeInfo(book.years[year],year)
 if(!reportVisible){
 text('这一年，我在峡谷',462,58,accent)
-text(p.length?'付费持有 '+p.length+' 款':'暂无付费持有记录',718,102)
+const own=ownershipCounts(a)
+text(own.total?'已持有 '+own.total+' 款':'暂无持有记录',718,102)
 text('金额与点券已隐藏',930,52,accent)
-text('免费持有 '+a.filter(r=>r.own===owns[1]).length+' 款   ·   已填感受 '+a.filter(r=>r.feel).length+' 款',1150,43)
+text(ownershipLine(own),1150,43)
 }else{
 const complete=r.allocated!=null&&!r.missing
 text('皮肤分摊   /   '+(r.missing?r.missing+' 笔待补全':'仅统计已填金额'),425,52,accent)
@@ -116,7 +117,7 @@ if(i===1){
  text(x?x.name:'本届暂缺',866,87)
  text(x?[x.fav?'年度最爱':'',x.feel,i===4?x.regret:''].filter(Boolean).join('   ·   ')||'个人评分提名':['勾选年度最爱，或评为超爱','给性价比打高分，或选买得值','选择后悔买了，或填写较高后悔程度','在未持有感受中选择后悔没买'][i-2],993,49,accent)
  let rated=p.filter(r=>r.性价比),reg=p.filter(r=>r.regret)
- context=['已持有 '+a.filter(r=>owns.slice(0,2).includes(r.own)).length+' 款   ·   标为最爱 '+a.filter(r=>r.fav).length+' 款',
+ context=['已持有 '+ownershipCounts(a).total+' 款   ·   标为最爱 '+a.filter(r=>r.fav).length+' 款',
  rated.length?'付费款中，性价比 4–5 分   '+rated.filter(r=>r.性价比>=4).length+' / '+rated.length:'暂无付费款性价比评分',
  reg.length?'挺后悔或非常后悔   '+reg.filter(r=>['挺后悔','非常后悔'].includes(r.regret)).length+' / '+reg.length+' 款已评':'暂无付费款后悔程度评分',
  '后悔没买 '+a.filter(r=>r.feel==='后悔没买').length+' 款   ·   想买 '+a.filter(r=>r.want==='想买').length+' 款'][i-2]
@@ -136,7 +137,7 @@ if(old&&i!==previous&&(i<0||i>7))return
 scene=Math.max(0,Math.min(7,i))
 if(scene!==0||previous!==0)reportVisible=false
 let s=$('stage'),img=el('img'),links=el('div','steps'),buttons=el('div','wrap'),a=el('a','file','保存本幕'),tip=el('p','','左右滑动翻页 · 长按图片也可保存')
-img.alt=acts[scene];img.decoding='sync';img.className=scene===1?'reveal':''
+img.alt=scene===0?acts[scene]+' · '+ownershipLine(ownershipCounts(rows())):acts[scene];img.decoding='sync';img.className=scene===1?'reveal':''
 acts.forEach((t,k)=>{let b=btn('',()=>gala(k),k<=scene?'lit':'');b.setAttribute('aria-label',t);b.setAttribute('aria-current',String(k===scene));links.append(b)})
 let last=btn('上一幕',()=>gala(scene-1));last.disabled=!scene
 let c=storyArt(scene);img.src=a.href=c.toDataURL();a.download='峡谷年报_'+acts[scene]+'.png'
